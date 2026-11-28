@@ -5,7 +5,6 @@ let stage;
 let fileOpen;
 let trust;
 let words;
-let interactionFinished;
 let promptSelected;
 let titlePic;
 // store assets
@@ -18,6 +17,8 @@ function clickTest() {
 }
 
 async function setup() {
+  mouseClick = false;
+  mouseWasPressed = false;
   currentChat = "tutorial"
   ending = false;
   animationQueue = [];
@@ -30,7 +31,6 @@ async function setup() {
   stage = 0;
   promptSelected = 0;
   fileOpen = false;
-  interactionFinished = false;
   words = [new Word("Atrocia", true), new Word("patriotic", true), new Word("successful", true)
       , new Word("glory", true), new Word("operation", true), new Word("victory", true), new Word("Ferocia", false),
     new Word("discrimination", false), new Word("war crime", false), new Word("suspension", false), new Word("casualties", false),
@@ -196,7 +196,11 @@ async function setUpChats() {
   addToQueue(2, function() {
     addChat("tutorial", new ChatText("Let's start light. Your first task is to redact this document.\nIt is filled with lies about our glorious nation.", true))
   })
-  addToQueue(1, function() {addChat("tutorial", new ChatButton(fileButton.pic, true, clickTest))})
+  addToQueue(1, function() {
+    let btn = new ChatButton(fileButton.pic, true, clickTest)
+    btn.setClicks(1)
+    addChat("tutorial", btn)
+  })
 
   addChat("test", new ChatText("Wenis", true));
 }
@@ -261,7 +265,7 @@ function titleScreenButtons() {
   if (mouseX > width / 2 - 160 && mouseX < width / 2 + 160
     && mouseY > 550 - 40 && mouseY < 550 + 40) {
     //getFromArray("hoverSound", soundEffects).getSFX().play();
-    if (mouseIsPressed) {
+    if (mouseClick) {
       stage++;
       promptSelected++;
     }
@@ -280,7 +284,7 @@ function titleScreenButtons() {
     && mouseY > settingsY - 30 && mouseY < settingsY + 30) {
     rect(settingsX, settingsY, 250, 60);
     //getFromArray("hoverSound", soundEffects).getSFX().play();
-    if (mouseIsPressed) {
+    if (mouseClick) {
       // settings menu
     }
   }
@@ -387,19 +391,30 @@ class ChatButton {
     this.y = picture.height;
     this.x = picture.width;
     this.onClick = onClick
+    this.clicks = -1;
+    this.respectFileOpen = true;
+  }
+
+  setRespectFileOpen(val) {
+    this.respectFileOpen = val;
+  }
+
+  setClicks(clicks) {
+    this.clicks = clicks
   }
 
   draw(chatX, chatY) {
+    let canClick = this.clicks < 0 || this.clicks > 0
     imageMode(CORNER);
     image(this.picture, chatX, chatY);
-    if (!fileOpen && !interactionFinished && stage != -1 &&
+    if ((!this.respectFileOpen || !fileOpen) && canClick && stage != -1 &&
       mouseX > chatX && mouseX < chatX + this.x
       && mouseY > chatY && mouseY < chatY + this.y) {
-
+        
       // rect(settingsX, settingsY, 250, 60);
-      
-      if (mouseIsPressed) {
+      if (mouseClick) {
         // file opens
+        this.clicks--;
         this.onClick();
       }
     }
@@ -518,12 +533,10 @@ function drawInteraction() {
     }
     if (fails <= 0) {
       fileOpen = false;
-      interactionFinished = true;
       trust -= 5;
       setWebcam("tutorial", itguy_mad_1);
     } else if (bad <= 0) {
       fileOpen = false;
-      interactionFinished = true;
       trust += 5;
       addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
       chats["tutorial"]["completed"] = true;
@@ -668,6 +681,11 @@ class InteractionButton {
     this.y = 0;
     this.pic = interactionButton
     this.dim = [interactionButton.width, interactionButton.height]
+    this.respectFileOpen = true;
+  }
+
+  setRespectFileOpen(val) {
+    this.respectFileOpen = val;
   }
 
   setOnClick(onClick) {
@@ -700,7 +718,7 @@ class InteractionButton {
       if (hover) {
 
         image(interactionButtonSelected, this.x, this.y);
-        if (mouseIsPressed) {
+        if (mouseClick) {
           chats[currentChat]["interactions"] = [];
           this.onClick();
         }
@@ -710,7 +728,7 @@ class InteractionButton {
     } else { //regular reusable button
       fill(0)
       image(this.pic, this.x, this.y)
-      if (mouseIsPressed && hover) {
+      if (mouseClick && hover && (!this.respectFileOpen || !fileOpen)) {
         this.onClick();
       }
     }
@@ -765,6 +783,7 @@ function keyPressed() {
 }
 
 function draw() {
+  mouseClick = mouseIsPressed && !mouseWasPressed;
   
   intervalTimer += deltaTime * 0.001;
   noStroke();
@@ -849,4 +868,6 @@ function draw() {
     textAlign(CENTER);
     text("You've been recycled.", width / 2, height / 2);
   }
+
+  mouseWasPressed = mouseIsPressed;
 }
