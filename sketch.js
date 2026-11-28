@@ -146,7 +146,13 @@ async function setup() {
   interactionButton = await loadImage("guis/unselectedBox.png");
   interactionButtonSelected = await loadImage("guis/selectedBox.png");
 
-  interactionButtonDimensions = [interactionButton.width, interactionButton.height]
+  chatHover = await loadImage("guis/chatHover.png")
+  chatSelected = await loadImage("guis/chatSelected.png")
+
+  completedSpacer = new Picture(await loadImage("guis/leftPromptBarPast.png"));
+  completedSpacer.setName("completedSpacer");
+
+
 
   //sfx
   //soundEffects.push(new SoundEffect("hoverSound", await loadSound("sfx/hoverSound.mp3")));
@@ -472,6 +478,7 @@ function drawInteraction() {
     textSize(30);
     // draw words
     while (true) {
+      textAlign(LEFT)
       if (intervalTimer >= 1) {
         intervalTimer = 0;
         for (let i = 0; i < words.length; i++) {
@@ -519,6 +526,7 @@ function drawInteraction() {
       interactionFinished = true;
       trust += 5;
       addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
+      chats["tutorial"]["completed"] = true;
       promptSelected++;
       setWebcam("tutorial", itguy_happy_1)
     }
@@ -621,6 +629,10 @@ class Picture {
     this.tweenY = y;
   }
 
+  getY() {
+    return this.pic.height;
+  }
+
   tweenTo(x,y) {
     this.tweenX = x;
     this.tweenY = y;
@@ -652,31 +664,58 @@ class InteractionButton {
   constructor(text, onClick) {
     this.text = text;
     this.onClick = onClick;
+    this.x = 0;
+    this.y = 0;
+    this.pic = interactionButton
+    this.dim = [interactionButton.width, interactionButton.height]
   }
 
-  draw(pos, max) {
-    let dim = interactionButtonDimensions;
-    let offset = pos - (max-1)/2
-    let x = width/2 + (offset * 400);
-    let y = height - 180;
+  setOnClick(onClick) {
+    this.onClick = onClick;
+  }
 
+  setPosition(x,y) {
+    this.x = x;
+    this.y = y;
+  }
 
-    let hover = mouseX > x - dim[0]/2 && mouseX < x + dim[0]/2 &&
-    mouseY > y - dim[1]/2 && mouseY < y + dim[1]/2;
+  setText(text) {
+    this.text = text
+  }
+
+  setImage(image) {
+    this.pic = image;
+    this.dim = [image.width, image.height]
+  }
+
+  draw() {
+
+    let hover = mouseX > this.x - this.dim[0]/2 && mouseX < this.x + this.dim[0]/2 &&
+    mouseY > this.y - this.dim[1]/2 && mouseY < this.y + this.dim[1]/2;
     imageMode(CENTER);
     textAlign(CENTER,CENTER)
     textSize(25)
     fill(173);
-    if (hover) {
-      image(interactionButtonSelected, x, y);
-      if (mouseIsPressed) {
-        chats[currentChat]["interactions"] = [];
+    if (this.pic == interactionButton) { // interction element
+      if (hover) {
+
+        image(interactionButtonSelected, this.x, this.y);
+        if (mouseIsPressed) {
+          chats[currentChat]["interactions"] = [];
+          this.onClick();
+        }
+      } else {
+        image(interactionButton, this.x, this.y);
+      }
+    } else { //regular reusable button
+      fill(0)
+      image(this.pic, this.x, this.y)
+      if (mouseIsPressed && hover) {
         this.onClick();
       }
-    } else {
-      image(interactionButton, x, y);
     }
-    text(this.text, x, y)
+    
+    text(this.text, this.x, this.y)
   }
 }
 
@@ -747,8 +786,59 @@ function draw() {
     drawImageArray(mainInteractionPictures);
     let interactions = chats[currentChat]["interactions"];
     for (let i = 0; i < interactions.length; i++) {
+      let offset = i - (interactions.length-1)/2
+      let x = width/2 + (offset * 400);
+      let y = height - 180;
+
+      interactions[i].setPosition(x,y)
+
       interactions[i].draw(i, interactions.length)
     }
+
+    let in_progress = [];
+    let completed = [];
+    for (let dictkey in chats) {
+      if (chats[dictkey]["completed"]) {
+        completed.push(dictkey);
+      } else {
+        in_progress.push(dictkey);
+      }
+    }
+    let yOffset = 225;
+    let btn = new InteractionButton("",0)
+    btn.setImage(chatHover)
+    for (let i = 0; i < in_progress.length; i++) {
+      yOffset += 40
+      btn.setPosition(270,yOffset);
+      btn.setText(in_progress[i])
+      btn.setOnClick(function() {swapChat(in_progress[i])})
+      if (in_progress[i] == currentChat) {
+        btn.setImage(chatSelected);
+      } else {
+        btn.setImage(chatHover)
+      }
+      btn.draw();
+    }
+
+    yOffset += 70
+    completedSpacer.setPosition(225, yOffset);
+    completedSpacer.draw();
+    yOffset += 5;
+
+    for (let i = 0; i < completed.length; i++) {
+      yOffset += 40
+      btn.setPosition(270,yOffset);
+      btn.setText(completed[i])
+      btn.setOnClick(function() {swapChat(completed[i])})
+      if (in_progress[i] == currentChat) {
+        btn.setImage(chatSelected);
+      } else {
+        btn.setImage(chatHover)
+      }
+      btn.draw();
+    }
+    
+
     drawInteraction();
     if (trust <= 0 && !ending) {
       failStateSequence();
