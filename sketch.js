@@ -81,7 +81,7 @@ async function setup() {
   chatBox = new Picture(await loadImage("guis/boxWidget.png"));
   chatBox.setPosition(width / 2, 900);
   chatBox.setName("chatBox");
-  chatBox.setVisible(true);
+  chatBox.setVisible(false);
   mainInteractionPictures.push(chatBox);
 
   barGradient = await loadImage("guis/gradient.png");
@@ -146,8 +146,9 @@ async function setup() {
   interactionButton = await loadImage("guis/unselectedBox.png");
   interactionButtonSelected = await loadImage("guis/selectedBox.png");
 
-  chatHover = await loadImage("guis/chatHover.png")
-  chatSelected = await loadImage("guis/chatSelected.png")
+  chatHover = await loadImage("guis/chatHover.png");
+  chatSelected = await loadImage("guis/chatSelected.png");
+  folderClosed = await loadImage("guis/folderClosed.png");
 
   completedSpacer = new Picture(await loadImage("guis/leftPromptBarPast.png"));
   completedSpacer.setName("completedSpacer");
@@ -228,7 +229,7 @@ function makeChat(key) {
 }
 
 function addChat(key, element) {
-  makeChat(key)
+  makeChat(key);
   
   chats[key]["chat"].push(element);
   
@@ -676,6 +677,7 @@ function addInteractionButton(key, button) {
 class InteractionButton {
   constructor(text, onClick) {
     this.text = text;
+    this.textColor = color(0);
     this.onClick = onClick;
     this.x = 0;
     this.y = 0;
@@ -699,6 +701,10 @@ class InteractionButton {
 
   setText(text) {
     this.text = text
+  }
+
+  setTextColor(textColor) {
+    this.textColor = textColor;
   }
 
   setImage(image) {
@@ -726,7 +732,7 @@ class InteractionButton {
         image(interactionButton, this.x, this.y);
       }
     } else { //regular reusable button
-      fill(0)
+      fill(this.textColor);
       image(this.pic, this.x, this.y)
       if (mouseClick && hover && (!this.respectFileOpen || !fileOpen)) {
         this.onClick();
@@ -801,7 +807,7 @@ function draw() {
     goThroughQueue();
     drawAllPrompts();
     drawTrust();
-    chatBox.setVisible(chats[currentChat]["interactions"].length != 0)
+    //chatBox.setVisible(chats[currentChat]["interactions"].length != 0)
     drawImageArray(mainInteractionPictures);
     let interactions = chats[currentChat]["interactions"];
     for (let i = 0; i < interactions.length; i++) {
@@ -813,7 +819,7 @@ function draw() {
 
       interactions[i].draw(i, interactions.length)
     }
-
+    // side bar
     let in_progress = [];
     let completed = [];
     for (let dictkey in chats) {
@@ -825,16 +831,18 @@ function draw() {
     }
     let yOffset = 225;
     let btn = new InteractionButton("",0)
-    btn.setImage(chatHover)
+    btn.setImage(folderClosed);
     for (let i = 0; i < in_progress.length; i++) {
       yOffset += 40
       btn.setPosition(270,yOffset);
       btn.setText(in_progress[i])
       btn.setOnClick(function() {swapChat(in_progress[i])})
       if (in_progress[i] == currentChat) {
+        btn.setTextColor(color(0));
         btn.setImage(chatSelected);
       } else {
-        btn.setImage(chatHover)
+        btn.setTextColor(color(173));
+        btn.setImage(folderClosed);
       }
       btn.draw();
     }
@@ -847,12 +855,14 @@ function draw() {
     for (let i = 0; i < completed.length; i++) {
       yOffset += 40
       btn.setPosition(270,yOffset);
-      btn.setText(completed[i])
-      btn.setOnClick(function() {swapChat(completed[i])})
+      btn.setText(completed[i]);
+      btn.setOnClick(function() {swapChat(completed[i])});
       if (completed[i] == currentChat) {
+        btn.setTextColor(color(0));
         btn.setImage(chatSelected);
       } else {
-        btn.setImage(chatHover)
+        btn.setTextColor(color(173));
+        btn.setImage(folderClosed);
       }
       btn.draw();
     }
