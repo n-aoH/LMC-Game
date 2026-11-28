@@ -830,7 +830,7 @@ function draw() {
       btn.setPosition(270,yOffset);
       btn.setText(completed[i])
       btn.setOnClick(function() {swapChat(completed[i])})
-      if (in_progress[i] == currentChat) {
+      if (completed[i] == currentChat) {
         btn.setImage(chatSelected);
       } else {
         btn.setImage(chatHover)
