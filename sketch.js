@@ -682,6 +682,7 @@ class InteractionButton {
     this.x = 0;
     this.y = 0;
     this.pic = interactionButton
+    this.hoverPic = interactionButtonSelected
     this.dim = [interactionButton.width, interactionButton.height]
     this.respectFileOpen = true;
   }
@@ -707,8 +708,9 @@ class InteractionButton {
     this.textColor = textColor;
   }
 
-  setImage(image) {
+  setImage(image, hover) {
     this.pic = image;
+    this.hoverPic = hover;
     this.dim = [image.width, image.height]
   }
 
@@ -733,7 +735,11 @@ class InteractionButton {
       }
     } else { //regular reusable button
       fill(this.textColor);
-      image(this.pic, this.x, this.y)
+      if (hover) {
+        image(this.hoverPic, this.x, this.y);
+      } else {
+        image(this.pic, this.x, this.y)
+      }
       if (mouseClick && hover && (!this.respectFileOpen || !fileOpen)) {
         this.onClick();
       }
@@ -831,7 +837,7 @@ function draw() {
     }
     let yOffset = 225;
     let btn = new InteractionButton("",0)
-    btn.setImage(folderClosed);
+    btn.setImage(folderClosed, folderClosed);
     for (let i = 0; i < in_progress.length; i++) {
       yOffset += 40
       btn.setPosition(270,yOffset);
@@ -839,10 +845,10 @@ function draw() {
       btn.setOnClick(function() {swapChat(in_progress[i])})
       if (in_progress[i] == currentChat) {
         btn.setTextColor(color(0));
-        btn.setImage(chatSelected);
+        btn.setImage(chatSelected, chatSelected);
       } else {
         btn.setTextColor(color(173));
-        btn.setImage(folderClosed);
+        btn.setImage(folderClosed, folderClosed);
       }
       btn.draw();
     }
