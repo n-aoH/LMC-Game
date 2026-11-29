@@ -1347,6 +1347,7 @@ function helpButton() {
     fileSelected = "";
   } else {
     nuclearTriadWindow.tweenTo(width + 500,height / 2)
+    fileOpen = false;
     //nuclearTriadWindow.setVisible(false)
   }
   console.log("help pressed!")
