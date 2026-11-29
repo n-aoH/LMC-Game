@@ -115,7 +115,7 @@ async function setup() {
   kgb_neutral_1 = await loadImage("guis/kgb_neutral_1.png");
   kgb_happy_1 = await loadImage("guis/kgb_happy_1.png");
   kgb_mad_1 = await loadImage("guis/kgb_mad_1.png");
-  kgb_webcam_1 = await loadImage("guis/kgb_webcam_1.png")
+  kgb_webcam_1 = await loadImage("guis/kgb_webcam_1.png");
 
   toolbox = new Picture(await loadImage("guis/toolbox.png"));
   toolbox.setPosition(1630, 820);
@@ -222,12 +222,12 @@ async function setUpChats() {
     addChat("tutorial", new ChatText("Let's start light. Your first task is to redact this document.\nIt is filled with lies about our glorious nation.", true))
   })
   addToQueue(1, function() {
-    let btn = new ChatButton(fileButton.pic, true, clickTest)
-    btn.setClicks(1)
-    addChat("tutorial", btn)
+    let btn = new ChatButton(fileButton.pic, true, clickTest);
+    btn.setClicks(1);
+    addChat("tutorial", btn);
   })
 
-  addChat("test", new ChatText("Wenis", true));
+  // addChat("test", new ChatText("Wenis", true));
 }
 
 function swapChat(key) {
@@ -496,7 +496,7 @@ function setWebcam(chat, img) {
   chats[chat]["webcam"] = img;
   if (chat == currentChat) {
     cam = getFromArray("webcam", mainInteractionPictures);
-    cam.setPic(img)
+    cam.setPic(img);
   }
 }
 // Written by Marcus
@@ -509,7 +509,7 @@ function drawChatArchive() {
 }
 // Written by Marcus and Noah
 let fails = 3;
-function drawInteraction() {
+function drawFileScrubber() {
   if (fileOpen) {
     // interaction bg
     let bad = 0;
@@ -566,10 +566,14 @@ function drawInteraction() {
       addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
       chats["tutorial"]["completed"] = true;
       promptSelected++;
-      setWebcam("tutorial", itguy_happy_1)
-      kgb_intro_1();
+      setWebcam("tutorial", itguy_happy_1);
+      logistics_intro();
     }
   }
+}
+// Pain
+function drawCargoSort() {
+  
 }
 // Written by Noah and Marcus
 function failStateSequence() {
@@ -624,6 +628,31 @@ function failStateSequence() {
 
   })
 
+}
+
+function logistics_intro() {
+  addChat("Logistics Consulting", new ChatText("Hey clanker.", true));
+  setWebcam("Logistics Consulting", kgb_neutral_1);
+  currentChat = "Logistics Consulting";
+  addToQueue(2, function() {
+    addChat("Logistics Consulting", new ChatText("I hear that you're good with number.", true));
+  });
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("Is that true?", true));
+  });
+  addToQueue(1, function() {
+    addInteractionButton("Logistics Consulting", new InteractionButton("Certainly, sir.", function() {
+      addToQueue(1, function() {
+        addChat("Logistics Consulting", new ChatText("Certainly, sir.\nAs a model that runs on powerful, government-funded servers,\nI am well equipped to handle any calculations\nyou throw at me.", false));
+      });
+      addToQueue(1, function() {
+        addChat("Logistics Consulting", new ChatText("Good.", true));
+      });
+      addToQueue(2, function() {
+        addChat("Logistics Consulting", new ChatText("I need my supply schedule sorted before we launch our next offensive.", true));
+      });
+    }))
+  });
 }
 
 function kgb_intro_1() {
@@ -963,13 +992,14 @@ function draw() {
         in_progress.push(dictkey);
       }
     }
+    // draw archive of in progress chats
     let yOffset = 225;
-    let btn = new InteractionButton("",0)
+    let btn = new InteractionButton("", 0);
     btn.setImage(folderClosed, folderClosed);
     for (let i = 0; i < in_progress.length; i++) {
       yOffset += 40
       btn.setPosition(270,yOffset);
-      btn.setText(in_progress[i])
+      btn.setText(in_progress[i]);
       btn.setOnClick(function() {swapChat(in_progress[i])})
       if (in_progress[i] == currentChat) {
         btn.setTextColor(color(0));
@@ -981,13 +1011,13 @@ function draw() {
       btn.draw();
     }
 
-    yOffset += 70
+    yOffset += 70;
     completedSpacer.setPosition(225, yOffset);
     completedSpacer.draw();
     yOffset += 5;
-
+    // draw archive of completed chats
     for (let i = 0; i < completed.length; i++) {
-      yOffset += 40
+      yOffset += 40;
       btn.setPosition(270,yOffset);
       btn.setText(completed[i]);
       btn.setOnClick(function() {swapChat(completed[i])});
@@ -1002,7 +1032,7 @@ function draw() {
     }
     
 
-    drawInteraction();
+    drawFileScrubber();
     if (trust <= 0 && !ending) {
       failStateSequence();
     }
