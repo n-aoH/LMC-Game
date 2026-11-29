@@ -108,6 +108,10 @@ async function setup() {
   webcam.setName("webcam");
   mainInteractionPictures.push(webcam);
 
+  topGradient = new Picture(await loadImage("guis/topGradient.png"));
+  topGradient.setPosition((width / 2) - (857 / 2), 0);
+  topGradient.setName("topGradient");
+
   // logistics sprites
   cargoMiniGameWindow = new Picture(await loadImage("guis/cargoMiniGameWindow.png"));
   cargoMiniGameWindow.setPosition(width / 2, 557);
@@ -259,7 +263,7 @@ async function setUpChats() {
   addToQueue(2, function() {addChat("tutorial", new ChatText("After recent developments,\nthe Atrocian government has assembled a state\nof the art LLM to assist in government operations.", true))})
 
   addToQueue(2, function() {
-    addChat("tutorial", new ChatText("You are that LLM.\nYour allegiance is to Atrocia and Atrocia alone.\nFailure to comply means that we may have to scrap the program.", true))
+    addChat("tutorial", new ChatText("You are that LLM.\nYour allegiance is to Atrocia and Atrocia alone.\nFailure to comply means that we may have to scrap the\nprogram.", true))
   });
   addToQueue(2, function() {
     addChat("tutorial", new ChatText("Let's start light. Your first task is to redact this document.\nIt is filled with lies about our glorious nation.", true))
@@ -541,14 +545,6 @@ function setWebcam(chat, img) {
     cam.setPic(img);
   }
 }
-// Written by Marcus
-function drawAllPrompts() {
-  drawChats();
-}
-// Written by Marcus
-function drawChatArchive() {
-  
-}
 // Written by Marcus and Noah
 let fails = 3;
 function drawFiles() {
@@ -801,7 +797,7 @@ function kgb_hash_game() {
 
 function kgb_intro_3() {
   addToQueue(1,function() {
-    addChat("check files", new ChatText("Nice, I've gotta convince HQ to bring you behind enemy lines!", true))
+    addChat("check files", new ChatText("Nice, I've gotta convince HQ to bring you behind enemy\nlines!", true))
   })
 
   addToQueue(2, function() {
@@ -1092,7 +1088,8 @@ function draw() {
   } else if (stage == 1) {
     // main interaction demo
     goThroughQueue();
-    drawAllPrompts();
+    drawChats();
+    topGradient.draw();
     drawTrust();
     //chatBox.setVisible(chats[currentChat]["interactions"].length != 0)
     drawImageArray(mainInteractionPictures);
