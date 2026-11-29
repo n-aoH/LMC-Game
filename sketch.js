@@ -27,7 +27,7 @@ async function setup() {
   animationQueue = [];
   firstEndingFrame = true;
   intervalTimer = 0;
-  trust = 5;
+  trust = 10;
   visualTrust = 0;
   visualHue = 0;
   currentHue = 112;
@@ -210,7 +210,16 @@ async function setup() {
   completedSpacer = new Picture(await loadImage("guis/leftPromptBarPast.png"));
   completedSpacer.setName("completedSpacer");
 
+  blankFile = await loadImage("guis/blankFile.png");
+  check = await loadImage("guis/check.png");
+  checkHover = await loadImage('guis/checkHover.png');
+  trashCan = await loadImage("guis/trashCan.png");
+  trashCanHover = await loadImage("guis/trashCanHover.png");
+
+
+
   randomHashes = new Set();
+  badHashes = []
   while (randomHashes.size < 10) {
     randomHashes.add(generateHash())
   }
@@ -219,6 +228,12 @@ async function setup() {
   for (let item of randomHashes) {
     hashArray.push(item)
   }
+
+  for (let i = 0; i < 5; i++) {
+    badHashes.push(hashArray[i])
+  }
+
+  hashArray.sort(() => Math.random() - 0.5)
   
 
 
@@ -276,11 +291,12 @@ async function setUpChats() {
 }
 
 function swapChat(key) {
-  currentChat = key;
-  img = chats[currentChat]["webcam"];
-  cam = getFromArray("webcam", mainInteractionPictures);
-  cam.setPic(img)
-
+  if (trust > 0) {
+    currentChat = key;
+    img = chats[currentChat]["webcam"];
+    cam = getFromArray("webcam", mainInteractionPictures);
+    cam.setPic(img)
+  }
 }
 
 function makeChat(key) {
@@ -547,6 +563,7 @@ function setWebcam(chat, img) {
 }
 // Written by Marcus and Noah
 let fails = 3;
+let fileMisses = 3;
 function drawFiles() {
   if (fileOpen) {
     let bad = 3
@@ -573,9 +590,93 @@ function drawFiles() {
        * Cache
        */
       case "cache.zip" : {
-        fill(0);
-        rect(width / 2, height / 2, 1700, 1040, 50);
+        function approve() {
+          if (badFile) {
+            fileMisses--;
+          } else {
+          }
+          hashArray.splice(hashArray.indexOf(fileInQuestion), 1)
+          failGame();
+        }
 
+        function trash() {
+          if (badFile) {
+
+          } else {
+            fileMisses--;
+          }
+          hashArray.splice(hashArray.indexOf(fileInQuestion), 1)
+          failGame();
+        }
+
+        function endGame() {
+          fileOpen = false;
+          setWebcam("check files", kgb_happy_1);
+          chats["check files"]["completed"] = true;
+          addToQueue(2, function() {
+            addChat("check files", new ChatText("Thanks. HQ will be delighted.", true))
+          });
+
+          addToQueue(2, function() {
+          addChat("check files", new ChatText("Oh, yeah. HQ tells me something about holding\ndown space to fast forward dialogue.", true))
+          })
+
+          addToQueue(2, function() {
+          addChat("check files", new ChatText("I'm not really sure what they mean, though.", true))
+          })
+
+          addToQueue(2, function() {
+            addChat("check files", new ChatText("Whatever, I'll talk with you later.", true));
+          })
+          }
+
+        function failGame() {
+          if (fileMisses <= 0) {
+            fileOpen = false;
+            trust -= 5;
+            chats["check files"]["completed"] = true;
+            setWebcam("check files", kgb_mad_1)
+            addToQueue(2, function() {
+              addChat("check files", new ChatText("I could've done this better myself.", true))
+            } );
+            addToQueue(2, function() {
+              addChat("check files", new ChatText("whatever.", true))
+            })
+          }
+          
+        }
+        fill(0);
+        rect(width / 2, height / 2, 1000, 1040, 50);
+
+        fill(20);
+        rect(width / 2, height / 2, 950, 990, 50);
+        let gameButton = new InteractionButton("", trash)
+        let fileInQuestion = hashArray[0];
+
+        if (fileInQuestion === undefined) {
+          endGame()
+          break;
+        }
+
+        image(blankFile, width/2, height/2 - 100);
+        text(fileInQuestion, width/2, height/2 - 100);
+        fill(255)
+        text("Fails left: "+fileMisses, width/2, height/2 + 200);
+
+        
+        let badFile = badHashes.includes(fileInQuestion);
+        
+        gameButton.setRespectFileOpen(false);
+
+        gameButton.setOnClick(approve)
+        gameButton.setImage(check, checkHover);
+        gameButton.setPosition(width/2 + 300, height - 100);
+        gameButton.draw();
+
+        gameButton.setOnClick(trash)
+        gameButton.setImage(trashCan, trashCanHover);
+        gameButton.setPosition(width/2 - 300, height - 100);
+        gameButton.draw();
         break;
       }
       /**
@@ -627,18 +728,7 @@ function drawFiles() {
             }
           }
         }
-        if (fails <= 0) {
-          fileOpen = false;
-          trust -= 5;
-          setWebcam("tutorial", itguy_mad_1);
-        } else if (bad <= 0) {
-          fileOpen = false;
-          trust += 5;
-          addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
-          chats["tutorial"]["completed"] = true;
-          promptSelected++;
-          setWebcam("tutorial", itguy_happy_1)
-
+        function goToNextChats() {
           addToQueue(2, function() {
             addChat("tutorial", new ChatText("It looks like you've got a new chat in your sidebar.", true))
           })
@@ -646,9 +736,30 @@ function drawFiles() {
           addToQueue(1, function() {
             addChat("tutorial", new ChatText("We've got people lining up to chat!", true))
           })
-          
           kgb_intro_1();
           logistics_intro();
+        }
+        if (fails <= 0) {
+          fileOpen = false;
+          trust -= 5;
+          setWebcam("tutorial", itguy_mad_1);
+          chats["tutorial"]["completed"] = true;
+          goToNextChats();
+          addToQueue(2, function() {
+            addChat("tutorial", new ChatText("Don't dissapoint them. You're on thin ice.", true));
+          })
+          
+        } else if (bad <= 0) {
+          fileOpen = false;
+          trust += 5;
+          addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
+          chats["tutorial"]["completed"] = true;
+          promptSelected++;
+          setWebcam("tutorial", itguy_happy_1)
+          goToNextChats();
+          
+          
+          
         }
       break;
       }
@@ -778,14 +889,6 @@ function kgb_intro_2() {
   addToQueue(1, function() {
     addChat("check files", new ChatText("HQ tells me it's one of the features in your toolbox.", true))
   })
-
-  addToQueue(2, function() {
-  addChat("check files", new ChatText("Oh, yeah. HQ tells me something about holding\ndown space to fast forward dialogue.", true))
-  })
-  
-  addToQueue(2, function() {
-  addChat("check files", new ChatText("I'm not really sure what they mean, though."))
-  })
   
 }
 
@@ -801,7 +904,11 @@ function kgb_intro_3() {
   })
 
   addToQueue(2, function() {
-    addChat("check files", new ChatText("See those hashes? We've got a datacache from\nFerocia, and we think these are connected.", true))
+    addChat("check files", new ChatText("See those hashes? We've got a datacache from\nFerocia, and we know they've got malicious files in there.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("check files", new ChatText("If one of the files in the cache matches, trash it.\nOtherwise, approve it for further analysis.", true))
   })
 
   addToQueue(2, function() {
@@ -896,6 +1003,12 @@ class InteractionButton {
     this.respectFileOpen = true;
   }
 
+  getHover() {
+    let hover = mouseX > this.x - this.dim[0]/2 && mouseX < this.x + this.dim[0]/2 &&
+    mouseY > this.y - this.dim[1]/2 && mouseY < this.y + this.dim[1]/2;
+    return hover;
+  }
+
   setRespectFileOpen(val) {
     this.respectFileOpen = val;
   }
@@ -933,8 +1046,7 @@ class InteractionButton {
 
   draw() {
 
-    let hover = mouseX > this.x - this.dim[0]/2 && mouseX < this.x + this.dim[0]/2 &&
-    mouseY > this.y - this.dim[1]/2 && mouseY < this.y + this.dim[1]/2;
+    let hover = this.getHover();
     imageMode(CENTER);
     textAlign(CENTER,CENTER)
     textSize(25)
@@ -1047,8 +1159,8 @@ function drawCamera() {
       textSize(50);
       textAlign(CENTER);
       fill(0)
-      for (let i = 0; i < 5; i++) {
-        text(hashArray[i],1100,ypos)
+      for (let i = 0; i < badHashes.length; i++) {
+        text(badHashes[i],1100,ypos)
         ypos += 70
       }
     }
