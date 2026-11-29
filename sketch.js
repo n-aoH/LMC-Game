@@ -532,6 +532,7 @@ function drawChatArchive() {
 let fails = 3;
 function drawFileScrubber() {
   if (fileOpen) {
+    let bad = 3
     switch(fileSelected) {
 
       case "cache.zip" : {
