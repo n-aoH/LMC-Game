@@ -19,7 +19,9 @@ function clickTest() {
 }
 
 async function setup() {
+  nukeWindowOpen = false;
   cameraOpen = false;
+  newsOpen = false
   firstCameraOpen = true
   mouseClick = false;
   mouseWasPressed = false;
@@ -230,6 +232,21 @@ async function setup() {
   trashCan = await loadImage("guis/trashCan.png");
   trashCanHover = await loadImage("guis/trashCanHover.png");
 
+  redButtonGray = await loadImage("guis/redButtonGray.png");
+  redButton = await loadImage("guis/redButton.png");
+  redButtonHover = await loadImage("guis/redButtonHoverSelected.png");
+
+  nuclearTriadWindow = new Picture(await loadImage("guis/nuclearTriadWindow.png"));
+  nuclearTriadWindow.setName("nuclearTriadWindow");
+  nuclearTriadWindow.setVisible(false)
+  mainInteractionPictures.push(nuclearTriadWindow);
+  nuclearTriadWindow.setPosition(width + 500,height/2);
+
+  newsWindowDefault = await loadImage("guis/newsWindowDefault.png");
+  newsWindowTrainAttacked = await loadImage("guis/newsWindowTrainAttacked.png")
+
+  
+
 
 
   randomHashes = new Set();
@@ -332,7 +349,8 @@ function makeChat(key) {
       "completed": false,
       "webcam": itguy_neutral_1,
       "interactions": [],
-      "camera": noSignal
+      "camera": noSignal,
+      "news": newsWindowDefault
     };
   }
   
@@ -863,6 +881,7 @@ function openCargoSort() {
 }
 
 function nukeSequence() {
+  console.log("NUKE")
   stage = -2
   intervalTimer = 0;
 }
@@ -1044,6 +1063,10 @@ class Picture {
     this.visible = true;
   }
 
+  getPosition() {
+    return [this.x, this.y]
+  }
+
   setPic(image) {
     this.pic = image
   }
@@ -1117,6 +1140,18 @@ class InteractionButton {
     this.hoverPic = interactionButtonSelected
     this.dim = [interactionButton.width, interactionButton.height]
     this.respectFileOpen = true;
+    this.tweenX = 0;
+    this.tweenY = 0;
+  }
+
+  tweenTo(x,y) {
+    this.tweenX = x;
+    this.tweenY = y;
+  }
+
+  tweenPos(t) {
+    this.x = this.x + (this.tweenX - this.x) * t;
+    this.y = this.y + (this.tweenY - this.y) * t;
   }
 
   getHover() {
@@ -1288,12 +1323,45 @@ function drawCamera() {
 }
 
 function newsButton() {
+  newsOpen = true;
   console.log("news pressed!")
 }
 
+function drawNews() {
+  if (newsOpen) {
+    let newsPicture = chats[currentChat]["news"];
+    image(newsPicture, width/2, height/2)
+  }
+
+  if (!mouseIsPressed) {
+    newsOpen = false
+  }
+}
+
 function helpButton() {
+  nukeWindowOpen = !nukeWindowOpen;
+  if (nukeWindowOpen) {
+    nuclearTriadWindow.setVisible(true);
+    nuclearTriadWindow.tweenTo(width / 2,height/2)
+    fileOpen = true;
+    fileSelected = "";
+  } else {
+    nuclearTriadWindow.tweenTo(width + 500,height / 2)
+    //nuclearTriadWindow.setVisible(false)
+  }
   console.log("help pressed!")
-  nukeSequence();
+  //nukeSequence();
+}
+
+
+function drawHelpTab() {
+  nukeMainButton = new InteractionButton("", nukeSequence);
+  nukeMainButton.setImage(redButton, redButtonHover);
+  nukeMainButton.setRespectFileOpen(false)
+  let windowPos = nuclearTriadWindow.getPosition();
+  windowPos[1] += 40;
+  nukeMainButton.setPosition(windowPos[0], windowPos[1])
+  nukeMainButton.draw();
 }
 
 function libraryButton() {
@@ -1322,6 +1390,7 @@ function draw() {
     drawTrust();
     //chatBox.setVisible(chats[currentChat]["interactions"].length != 0)
     drawImageArray(mainInteractionPictures);
+    drawHelpTab()
 
     let interactions = chats[currentChat]["interactions"];
     for (let i = 0; i < interactions.length; i++) {
@@ -1390,6 +1459,7 @@ function draw() {
     }
 
     drawCamera();
+    drawNews();
     toolbox.draw();
     buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
     let toolButton = new InteractionButton("",console.log)
