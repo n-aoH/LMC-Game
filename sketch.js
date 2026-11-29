@@ -14,9 +14,11 @@ let soundEffects = [];
 
 function clickTest() {
   fileOpen = true;
+  fileSelected = "unknown.pdf"
 }
 
 async function setup() {
+  cameraOpen = false;
   firstCameraOpen = true
   mouseClick = false;
   mouseWasPressed = false;
@@ -32,6 +34,7 @@ async function setup() {
   stage = 0;
   promptSelected = 0;
   fileOpen = false;
+  fileSelected = "";
   words = [new Word("Atrocia", true), new Word("patriotic", true), new Word("successful", true)
       , new Word("glory", true), new Word("operation", true), new Word("victory", true), new Word("Ferocia", false),
     new Word("discrimination", false), new Word("war crime", false), new Word("suspension", false), new Word("casualties", false),
@@ -105,6 +108,9 @@ async function setup() {
   webcam.setName("webcam");
   mainInteractionPictures.push(webcam);
 
+  noSignal = await loadImage("guis/noSignal.png");
+  kgb_cam = await loadImage("guis/kgb_webcam.png");
+
 
 
   itguy_mad_1 = await loadImage("guis/itguy_mad_1.png");
@@ -177,12 +183,20 @@ async function setup() {
     randomHashes.add(generateHash())
   }
 
+  hashArray = []
+  for (let item of randomHashes) {
+    hashArray.push(item)
+  }
+  
+
 
 
   //sfx
   //soundEffects.push(new SoundEffect("hoverSound", await loadSound("sfx/hoverSound.mp3")));
 
   setUpChats()
+
+  kgb_intro_1()
 }
 
 function addToQueue(delay, lambda) {
@@ -246,7 +260,8 @@ function makeChat(key) {
       "chat": [],
       "completed": false,
       "webcam": itguy_neutral_1,
-      "interactions": []
+      "interactions": [],
+      "camera": noSignal
     };
   }
   
@@ -511,51 +526,77 @@ function drawChatArchive() {
 let fails = 3;
 function drawFileScrubber() {
   if (fileOpen) {
-    // interaction bg
-    let bad = 0;
-    fill(0);
-    rect(width / 2, height / 2, 1700, 1040, 50);
-    textSize(30);
-    // draw words
-    while (true) {
-      textAlign(LEFT)
-      if (intervalTimer >= 1) {
-        intervalTimer = 0;
-        for (let i = 0; i < words.length; i++) {
-          textX = (1920 - 1200) / 2 + (Math.random() * 1200);
-          textY = (1080 - 800) / 2 + (Math.random() * 800);
-          words[i].setPos(textX, textY);
-        }
+    switch(fileSelected) {
+
+      case "cache.zip" : {
+        fill(0);
+        rect(width / 2, height / 2, 1700, 1040, 50);
+
+        break;
       }
-      for (let i = 0; i < words.length; i++) {
-        if (words[i].getGood()) {
-          fill(255);
-        } else {
-          fill(255, 0, 0);
-          bad++;
-        }
-        text(words[i].getWord(), words[i].getX(), words[i].getY());
-      }
-      fill(200);
-      text("Click on the bad words to scrub them! ;)\nFails Left: " + fails, 200, 150);
-      break; // breaks while loops after drawing words once    
-    }
-    for (let i = 0; i < words.length; i++) {
-      if (mouseX > words[i].getX() && mouseX < words[i].getX() + words[i].getWord().length * 20
-        && mouseY > words[i].getY() - 30 && mouseY < words[i].getY() + 30) {
-        fill(255, 255, 255, 100);
-        rect(words[i].getX() + words[i].getWord().length * 8, words[i].getY(), words[i].getWord().length * 18, 60);
-        if (mouseIsPressed) {
-          // scrub it
-          if (!words[i].getGood()) {
-            bad--;
-          } else {
-            fails--;
+      case "unknown.pdf": {
+        // interaction bg
+        let bad = 0;
+        fill(0);
+        rect(width / 2, height / 2, 1700, 1040, 50);
+        textSize(30);
+        // draw words
+        while (true) {
+          textAlign(LEFT)
+          if (intervalTimer >= 1) {
+            intervalTimer = 0;
+            for (let i = 0; i < words.length; i++) {
+              textX = (1920 - 1200) / 2 + (Math.random() * 1200);
+              textY = (1080 - 800) / 2 + (Math.random() * 800);
+              words[i].setPos(textX, textY);
+            }
           }
-          words.splice(i, 1);
+          for (let i = 0; i < words.length; i++) {
+            if (words[i].getGood()) {
+              fill(255);
+            } else {
+              fill(255, 0, 0);
+              bad++;
+            }
+            text(words[i].getWord(), words[i].getX(), words[i].getY());
+          }
+          fill(200);
+          text("Click on the bad words to scrub them! ;)\nFails Left: " + fails, 200, 150);
+          break; // breaks while loops after drawing words once    
         }
+        for (let i = 0; i < words.length; i++) {
+          if (mouseX > words[i].getX() && mouseX < words[i].getX() + words[i].getWord().length * 20
+            && mouseY > words[i].getY() - 30 && mouseY < words[i].getY() + 30) {
+            fill(255, 255, 255, 100);
+            rect(words[i].getX() + words[i].getWord().length * 8, words[i].getY(), words[i].getWord().length * 18, 60);
+            if (mouseIsPressed) {
+              // scrub it
+              if (!words[i].getGood()) {
+                bad--;
+              } else {
+                fails--;
+              }
+              words.splice(i, 1);
+            }
+          }
+        }
+        if (fails <= 0) {
+          fileOpen = false;
+          trust -= 5;
+          setWebcam("tutorial", itguy_mad_1);
+        } else if (bad <= 0) {
+          fileOpen = false;
+          trust += 5;
+          addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
+          chats["tutorial"]["completed"] = true;
+          promptSelected++;
+          setWebcam("tutorial", itguy_happy_1)
+          kgb_intro_1();
+        }
+      break;
       }
     }
+
     if (fails <= 0) {
       fileOpen = false;
       trust -= 5;
@@ -569,6 +610,7 @@ function drawFileScrubber() {
       setWebcam("tutorial", itguy_happy_1);
       logistics_intro();
     }
+
   }
 }
 // Pain
@@ -675,6 +717,7 @@ function kgb_intro_2() {
 
   addToQueue(1, function() {
     setWebcam("check files", kgb_webcam_1)
+    chats["check files"]["camera"] = kgb_cam
   })
 
   
@@ -689,7 +732,9 @@ function kgb_intro_2() {
 }
 
 function kgb_hash_game() {
-  console.log("gaming!")
+  fileOpen = true;
+  fileSelected = "cache.zip";
+  console.log("making the KGB")
 }
 
 function kgb_intro_3() {
@@ -919,12 +964,39 @@ function keyPressed() {
 }
 
 function cameraButton() {
+  let cameraPicture = chats[currentChat]["camera"];
   console.log("camera pressed!")
-  if (firstCameraOpen && currentChat == "check files") {
-    firstCameraOpen = true;
+  if (firstCameraOpen && currentChat == "check files" && cameraPicture == kgb_cam) {
+    firstCameraOpen = false;
     kgb_intro_3()
   }
-  console.log(generateHash())
+
+  
+  cameraOpen = true;
+}
+
+function drawCamera() {
+  if (cameraOpen) {
+    imageMode(CENTER)
+    let cameraPicture = chats[currentChat]["camera"];
+    let ypos = 400
+    image(cameraPicture, width/2, height/2)
+
+    if (cameraPicture == kgb_cam) {
+      
+      textSize(50);
+      textAlign(CENTER);
+      fill(0)
+      for (let i = 0; i < 5; i++) {
+        text(hashArray[i],1100,ypos)
+        ypos += 70
+      }
+    }
+
+    if (!mouseIsPressed) {
+      cameraOpen = false;
+    }
+  }
 }
 
 function newsButton() {
@@ -963,6 +1035,7 @@ function draw() {
 
     buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
     let toolButton = new InteractionButton("",console.log)
+    toolButton.setRespectFileOpen(false);
     let toolX = 1515
     for (let i = 0; i < 4; i++) {
       toolButton.setImage(buttons[i][0], buttons[i][1]);
@@ -1036,6 +1109,8 @@ function draw() {
     if (trust <= 0 && !ending) {
       failStateSequence();
     }
+
+    drawCamera();
   } else if (stage == -1) {
     fill(255, 0, 0);
     textSize(50);
