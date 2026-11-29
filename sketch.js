@@ -130,7 +130,6 @@ async function setup() {
   toolbox = new Picture(await loadImage("guis/toolbox.png"));
   toolbox.setPosition(1630, 820);
   toolbox.setName("toolbox");
-  mainInteractionPictures.push(toolbox);
 
   trustBar = new Picture(await loadImage("guis/trustBar.png"));
   trustBar.setPosition(width / 2, 1040);
@@ -201,8 +200,8 @@ async function setup() {
 
   setUpChats()
 
-  kgb_intro_1()
-  logistics_intro();
+  //kgb_intro_1()
+  //logistics_intro();
 }
 
 function addToQueue(delay, lambda) {
@@ -598,25 +597,22 @@ function drawFileScrubber() {
           chats["tutorial"]["completed"] = true;
           promptSelected++;
           setWebcam("tutorial", itguy_happy_1)
-          //kgb_intro_1();
+
+          addToQueue(2, function() {
+            addChat("tutorial", new ChatText("It looks like you've got a new chat in your sidebar.", true))
+          })
+
+          addToQueue(1, function() {
+            addChat("tutorial", new ChatText("We've got people lining up to chat!", true))
+          })
+          
+          kgb_intro_1();
+          logistics_intro();
         }
       break;
       }
     }
 
-    if (fails <= 0) {
-      fileOpen = false;
-      trust -= 5;
-      setWebcam("tutorial", itguy_mad_1);
-    } else if (bad <= 0) {
-      fileOpen = false;
-      trust += 5;
-      addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
-      chats["tutorial"]["completed"] = true;
-      promptSelected++;
-      setWebcam("tutorial", itguy_happy_1);
-      logistics_intro();
-    }
 
   }
 }
@@ -742,6 +738,14 @@ function kgb_intro_2() {
   addToQueue(1, function() {
     addChat("check files", new ChatText("HQ tells me it's one of the features in your toolbox.", true))
   })
+
+  addToQueue(2, function() {
+  addChat("check files", new ChatText("Oh, yeah. HQ tells me something about holding\ndown space to fast forward dialogue.", true))
+  })
+  
+  addToQueue(2, function() {
+  addChat("check files", new ChatText("I'm not really sure what they mean, though."))
+  })
   
 }
 
@@ -767,6 +771,8 @@ function kgb_intro_3() {
   addToQueue(2, function() {
     addChat("check files", new ChatButton(cacheFileButton, true, kgb_hash_game))
   })
+
+  
 
 
 }
@@ -1047,18 +1053,6 @@ function draw() {
     //chatBox.setVisible(chats[currentChat]["interactions"].length != 0)
     drawImageArray(mainInteractionPictures);
 
-    buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
-    let toolButton = new InteractionButton("",console.log)
-    toolButton.setRespectFileOpen(false);
-    let toolX = 1515
-    for (let i = 0; i < 4; i++) {
-      toolButton.setImage(buttons[i][0], buttons[i][1]);
-      toolButton.setOnClick(buttons[i][2]);
-      toolButton.setPosition(toolX, 840);
-      toolButton.draw();
-
-      toolX += 80;
-    }
     let interactions = chats[currentChat]["interactions"];
     for (let i = 0; i < interactions.length; i++) {
       let offset = i - (interactions.length-1)/2
@@ -1125,6 +1119,19 @@ function draw() {
     }
 
     drawCamera();
+    toolbox.draw();
+    buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
+    let toolButton = new InteractionButton("",console.log)
+    toolButton.setRespectFileOpen(false);
+    let toolX = 1515
+    for (let i = 0; i < 4; i++) {
+      toolButton.setImage(buttons[i][0], buttons[i][1]);
+      toolButton.setOnClick(buttons[i][2]);
+      toolButton.setPosition(toolX, 840);
+      toolButton.draw();
+
+      toolX += 80;
+    }
   } else if (stage == -1) {
     fill(255, 0, 0);
     textSize(50);
