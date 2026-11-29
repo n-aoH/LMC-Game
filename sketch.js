@@ -123,6 +123,10 @@ async function setup() {
   kgb_mad_1 = await loadImage("guis/kgb_mad_1.png");
   kgb_webcam_1 = await loadImage("guis/kgb_webcam_1.png");
 
+  general_happy_1 = await loadImage("guis/general_happy_1.png");
+  general_mad_1 = await loadImage("guis/general_mad_1.png");
+  general_neutral_1 = await loadImage("guis/general_neutral_1.png");
+
   toolbox = new Picture(await loadImage("guis/toolbox.png"));
   toolbox.setPosition(1630, 820);
   toolbox.setName("toolbox");
@@ -154,6 +158,7 @@ async function setup() {
   fileButton.setName("fileButton");
   mainInteractionPictures.push(fileButton);
 
+  cargoScheduleFileButton = await loadImage("guis/cargoScheduleFileButton.png");
   cacheFileButton = await loadImage("guis/cacheFileButton.png");
 
   interactionButton = await loadImage("guis/unselectedBox.png");
@@ -240,7 +245,7 @@ async function setUpChats() {
     let btn = new ChatButton(fileButton.pic, true, clickTest);
     btn.setClicks(1);
     addChat("tutorial", btn);
-  })
+  });
 
   // addChat("test", new ChatText("Wenis", true));
 }
@@ -672,10 +677,10 @@ function failStateSequence() {
   })
 
 }
-
+// logistics
 function logistics_intro() {
   addChat("Logistics Consulting", new ChatText("Hey clanker.", true));
-  setWebcam("Logistics Consulting", kgb_neutral_1);
+  setWebcam("Logistics Consulting", general_neutral_1);
   addToQueue(2, function() {
     addChat("Logistics Consulting", new ChatText("I hear that you're good with number.", true));
   });
@@ -693,10 +698,18 @@ function logistics_intro() {
       addToQueue(2, function() {
         addChat("Logistics Consulting", new ChatText("I need my supply schedule sorted before we launch our next offensive.", true));
       });
-    }))
+      logistics_intro_1();
+    }));
   });
 }
-
+function logistics_intro_1() {
+  addToQueue(1, function() {
+    let btn = new ChatButton(fileButton.pic, true, clickTest);
+    btn.setClicks(1);
+    addChat("Logistics Consulting", btn);
+  });
+}
+//kgb
 function kgb_intro_1() {
   
   addChat("check files", new ChatText("Hey.", true));
