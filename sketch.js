@@ -14,7 +14,7 @@ let soundEffects = [];
 
 function clickTest() {
   fileOpen = true;
-  fileSelected = "unknown.pdf"
+  fileSelected = "unknown.pdf";
 }
 
 async function setup() {
@@ -108,6 +108,13 @@ async function setup() {
   webcam.setName("webcam");
   mainInteractionPictures.push(webcam);
 
+  // logistics sprites
+  cargoMiniGameWindow = await loadImage("guis/cargoMiniGameWindow.png");
+  cargo_schedule_head = await loadImage("guis/cargo_schedule_head.png");
+  cargo_schedule_head_hover = await loadImage("guis/cargo_schedule_head_hover.png");
+  blackCargo = await loadImage("guis/blackCargo.png");
+  greenCargo = await loadImage("guis/greenCargo.png");
+  //
   noSignal = await loadImage("guis/noSignal.png");
   kgb_cam = await loadImage("guis/kgb_webcam.png");
 
@@ -245,8 +252,6 @@ async function setUpChats() {
     btn.setClicks(1);
     addChat("tutorial", btn);
   });
-
-  // addChat("test", new ChatText("Wenis", true));
 }
 
 function swapChat(key) {
@@ -529,17 +534,28 @@ function drawChatArchive() {
 }
 // Written by Marcus and Noah
 let fails = 3;
-function drawFileScrubber() {
+function drawFiles() {
   if (fileOpen) {
     let bad = 3
     switch(fileSelected) {
+      /**
+       * Cargo Sorter minigame
+       */
+      case "cargo_schedule.zip" : {
 
+      }
+      /**
+       * Cache
+       */
       case "cache.zip" : {
         fill(0);
         rect(width / 2, height / 2, 1700, 1040, 50);
 
         break;
       }
+      /**
+       * File Scrubber minigame
+       */
       case "unknown.pdf": {
         // interaction bg
         let bad = 0;
@@ -616,9 +632,9 @@ function drawFileScrubber() {
 
   }
 }
-// Pain
-function drawCargoSort() {
-  
+function openCargoSort() {
+  fileOpen = true;
+  fileSelected = "cargo_schedule.zip";
 }
 // Written by Noah and Marcus
 function failStateSequence() {
@@ -687,13 +703,13 @@ function logistics_intro() {
   addToQueue(1, function() {
     addInteractionButton("Logistics Consulting", new InteractionButton("Certainly, sir.", function() {
       addToQueue(1, function() {
-        addChat("Logistics Consulting", new ChatText("Certainly, sir.\nAs a model that runs on powerful, government-funded servers,\nI am well equipped to handle any calculations\nyou throw at me.", false));
+        addChat("Logistics Consulting", new ChatText("Certainly, sir.\nAs a model that runs on powerful, government-funded\nservers, I am well equipped to handle any\ncalculations you throw at me.", false));
       });
       addToQueue(1, function() {
         addChat("Logistics Consulting", new ChatText("Good.", true));
       });
       addToQueue(2, function() {
-        addChat("Logistics Consulting", new ChatText("I need my supply schedule sorted before we launch our next offensive.", true));
+        addChat("Logistics Consulting", new ChatText("I need my supply schedule sorted before we launch our\nnext offensive.", true));
       });
       logistics_intro_1();
     }));
@@ -701,7 +717,7 @@ function logistics_intro() {
 }
 function logistics_intro_1() {
   addToQueue(1, function() {
-    let btn = new ChatButton(fileButton.pic, true, clickTest);
+    let btn = new ChatButton(cargoScheduleFileButton, true, openCargoSort);
     btn.setClicks(1);
     addChat("Logistics Consulting", btn);
   });
@@ -712,8 +728,8 @@ function kgb_intro_1() {
   addChat("check files", new ChatText("Hey.", true));
   setWebcam("check files", kgb_neutral_1);
   addInteractionButton("check files", new InteractionButton("Yeah?", function() {
-    kgb_intro_2()
-  }))
+    kgb_intro_2();
+  }));
 }
 
 function kgb_intro_2() {
@@ -726,8 +742,8 @@ function kgb_intro_2() {
   })
 
   addToQueue(1, function() {
-    setWebcam("check files", kgb_webcam_1)
-    chats["check files"]["camera"] = kgb_cam
+    setWebcam("check files", kgb_webcam_1);
+    chats["check files"]["camera"] = kgb_cam;
   })
 
   
@@ -752,7 +768,7 @@ function kgb_intro_2() {
 function kgb_hash_game() {
   fileOpen = true;
   fileSelected = "cache.zip";
-  console.log("making the KGB")
+  console.log("making the KGB");
 }
 
 function kgb_intro_3() {
@@ -1113,7 +1129,7 @@ function draw() {
     }
     
 
-    drawFileScrubber();
+    drawFiles();
     if (trust <= 0 && !ending) {
       failStateSequence();
     }
