@@ -604,7 +604,7 @@ function drawFiles() {
       /**
        * Cargo Sorter minigame
        */
-      case "cargo_schedule.zip" : {
+      case "cargo_schedule.xml" : {
         cargoMiniGameWindow.setVisible(true);
         cargoMiniGameWindow.draw();
         cargo_schedule_head.setVisible(true);
@@ -853,7 +853,7 @@ function drawFiles() {
 }
 function openCargoSort() {
   fileOpen = true;
-  fileSelected = "cargo_schedule.zip";
+  fileSelected = "cargo_schedule.xml";
 }
 // Written by Noah and Marcus
 function failStateSequence() {
