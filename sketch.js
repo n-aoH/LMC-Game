@@ -109,11 +109,28 @@ async function setup() {
   mainInteractionPictures.push(webcam);
 
   // logistics sprites
-  cargoMiniGameWindow = await loadImage("guis/cargoMiniGameWindow.png");
-  cargo_schedule_head = await loadImage("guis/cargo_schedule_head.png");
-  cargo_schedule_head_hover = await loadImage("guis/cargo_schedule_head_hover.png");
-  blackCargo = await loadImage("guis/blackCargo.png");
-  greenCargo = await loadImage("guis/greenCargo.png");
+  cargoMiniGameWindow = new Picture(await loadImage("guis/cargoMiniGameWindow.png"));
+  cargoMiniGameWindow.setPosition(width / 2, 557);
+  cargoMiniGameWindow.setName("cargoMiniGameWindow");
+  cargoMiniGameWindow.setVisible(false);
+
+  cargo_schedule_head = new Picture(await loadImage("guis/cargo_schedule_head.png"));
+  cargo_schedule_head.setPosition(width / 2, 75);
+  cargo_schedule_head.setName("cargo_schedule_head");
+  cargo_schedule_head.setVisible(false);
+
+  cargoWindowClose = await loadImage("guis/cargoWindowClose.png");
+  cargoWindowCloseHover = await loadImage("guis/cargoWindowCloseHover.png");
+
+  blackCargo = new Picture(await loadImage("guis/blackCargo.png"));
+  blackCargo.setPosition(0, 548);
+  blackCargo.setName("blackCargo");
+  blackCargo.setVisible(false);
+
+  greenCargo = new Picture(await loadImage("guis/greenCargo.png"));
+  greenCargo.setPosition(0, 548);
+  greenCargo.setName("greenCargo");
+  greenCargo.setVisible(false);
   //
   noSignal = await loadImage("guis/noSignal.png");
   kgb_cam = await loadImage("guis/kgb_webcam.png");
@@ -542,7 +559,19 @@ function drawFiles() {
        * Cargo Sorter minigame
        */
       case "cargo_schedule.zip" : {
-
+        cargoMiniGameWindow.setVisible(true);
+        cargoMiniGameWindow.draw();
+        cargo_schedule_head.setVisible(true);
+        cargo_schedule_head.draw();
+        let closeButton = new InteractionButton("", function() {
+          //console.log("Closed!");
+          fileOpen = false;
+        });
+        closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+        closeButton.setPosition(1823, 75);
+        closeButton.setRespectFileOpen(false);
+        closeButton.draw();
+        break;
       }
       /**
        * Cache
