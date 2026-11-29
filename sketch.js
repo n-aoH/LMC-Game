@@ -11,6 +11,7 @@ let titlePic;
 let titleScreenPictures = [];
 let mainInteractionPictures = [];
 let soundEffects = [];
+let cargoCarts = [];
 
 function clickTest() {
   fileOpen = true;
@@ -135,6 +136,9 @@ async function setup() {
   greenCargo.setPosition(0, 548);
   greenCargo.setName("greenCargo");
   greenCargo.setVisible(false);
+
+  cargoCarts.push(blackCargo);
+  cargoCarts.push(greenCargo);
   //
   noSignal = await loadImage("guis/noSignal.png");
   kgb_cam = await loadImage("guis/kgb_webcam.png");
@@ -233,13 +237,23 @@ async function setup() {
     badHashes.push(hashArray[i])
   }
 
-  hashArray.sort(() => Math.random() - 0.5)
+  // Shuffle algorithm from stack overflow
+  // https://stackoverflow.com/a/12646864
+  function shuffleArray(array) {
+      for (var i = array.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = array[i];
+          array[i] = array[j];
+          array[j] = temp;
+      }
+  }
+  shuffleArray(hashArray)
   
 
 
 
   //sfx
-  //soundEffects.push(new SoundEffect("hoverSound", await loadSound("sfx/hoverSound.mp3")));
+  soundEffects.push(new SoundEffect("hoverSound", await loadSound("sfx/hoverSound.mp3")));
 
   setUpChats()
 
@@ -346,19 +360,25 @@ function tween(a, b, t) {
 }
 
 // Written by Noah and Marcus
+hovered = false;
+hovered1 = false;
 function titleScreenButtons() {
   swapVisible(titleScreenPictures, "glowySignIn", "signIn");
-
   if (mouseX > width / 2 - 160 && mouseX < width / 2 + 160
     && mouseY > 550 - 40 && mouseY < 550 + 40) {
-    //getFromArray("hoverSound", soundEffects).getSFX().play();
+    if (!hovered) {
+      getFromArray("hoverSound", soundEffects).getSFX().play();
+      hovered = true;
+    }
     if (mouseClick) {
       stage++;
       promptSelected++;
     }
     swapVisible(titleScreenPictures, "signIn", "glowySignIn");
+  } else {
+    hovered = false;
   }
-   
+  
   //settings button
   let settingsX = width / 2;
   let settingsY = 1.25 * (height / 2);
@@ -370,10 +390,15 @@ function titleScreenButtons() {
   if (mouseX > settingsX - 125 && mouseX < settingsX + 125
     && mouseY > settingsY - 30 && mouseY < settingsY + 30) {
     rect(settingsX, settingsY, 250, 60);
-    //getFromArray("hoverSound", soundEffects).getSFX().play();
+    if (!hovered1) {
+      getFromArray("hoverSound", soundEffects).getSFX().play();
+      hovered1 = true;
+    }
     if (mouseClick) {
       // settings menu
     }
+  } else {
+    hovered1 = false;
   }
 }
 // Written by Noah and Marcus
@@ -564,6 +589,10 @@ function setWebcam(chat, img) {
 // Written by Marcus and Noah
 let fails = 3;
 let fileMisses = 3;
+let destination = "up";
+let switchCart = true;
+let cartSent = false;
+let accuracy = 300;
 function drawFiles() {
   if (fileOpen) {
     let bad = 3
@@ -584,6 +613,56 @@ function drawFiles() {
         closeButton.setPosition(1823, 75);
         closeButton.setRespectFileOpen(false);
         closeButton.draw();
+        if (!cartSent && key == UP_ARROW) {
+          destination = "up";
+          console.log(destination);
+        } else if (!cartSent && key == DOWN_ARROW) {
+          destination = "down";
+          console.log(destination);
+        }
+        if (switchCart) {
+          cart = Math.floor(Math.random() * 2);
+          switchCart = false;
+        }
+        cargoCarts[cart].setVisible(true);
+        if (cargoCarts[cart].getX() < 1200) {
+          // cargoCarts[cart].tweenTo(1200, cargoCarts[cart].getY());
+          // cargoCarts[cart].tweenPos(1);
+          cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 10, 548);
+          cartSent = false;
+        } else if (cargoCarts[cart].getY() >= 0 && cargoCarts[cart].getY() <= height) {
+          switch(destination) {
+            case "up" : {
+              cartSent = true;
+              if (!(cargoCarts[cart].getName() == "greenCargo")) {
+                accuracy--;
+              }
+              cargoCarts[cart].setPosition(cargoCarts[cart].getX(), cargoCarts[cart].getY() - 10);
+              break;
+            }
+            case "down" : {
+              cartSent = true;
+              if (!(cargoCarts[cart].getName() == "blackCargo")) {
+                accuracy--;
+              }
+              cargoCarts[cart].setPosition(cargoCarts[cart].getX(), cargoCarts[cart].getY() + 10);
+              break;
+            }
+          }
+        }
+        else {
+          switchCart = true;
+          cargoCarts[cart].setVisible(false);
+          cargoCarts[cart].setPosition(0, 548);
+        }
+        fill(200);
+        textSize(30);
+        textAlign(LEFT);
+        text("Send the carts in the right direction!\nAccuracy: " + ((accuracy / 300) * 100).toFixed(2) + "%", 200, 150);
+        cargoCarts[cart].draw();
+        if (accuracy <= 0) {
+          logistics_fail();
+        }
         break;
       }
       /**
@@ -690,7 +769,7 @@ function drawFiles() {
         textSize(30);
         // draw words
         while (true) {
-          textAlign(LEFT)
+          textAlign(LEFT);
           if (intervalTimer >= 1) {
             intervalTimer = 0;
             for (let i = 0; i < words.length; i++) {
@@ -857,6 +936,24 @@ function logistics_intro_1() {
     addChat("Logistics Consulting", btn);
   });
 }
+function logistics_fail() {
+  trust -= 6;
+  fileOpen = false;
+  setWebcam("Logistics Consulting", general_mad_1);
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("CLANKER!", true));
+  });
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("Why are you sending garbage to my men?!", true));
+  });
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("Damned ghoulish scientists going around ruining everything...", true));
+  });
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("I'm done with this bullshit, I'll fix the schedule myself!", true));
+    chats["Logistics Consulting"]["completed"] = true;
+  });
+}
 //kgb
 function kgb_intro_1() {
   
@@ -959,8 +1056,16 @@ class Picture {
     this.tweenY = y;
   }
 
+  getX() {
+    return this.x;
+  }
+
   getY() {
-    return this.pic.height;
+    return this.y;
+  }
+
+  getName() {
+    return this.name;
   }
 
   tweenTo(x,y) {
