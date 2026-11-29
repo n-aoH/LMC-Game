@@ -17,6 +17,7 @@ function clickTest() {
 }
 
 async function setup() {
+  firstCameraOpen = true
   mouseClick = false;
   mouseWasPressed = false;
   currentChat = "tutorial"
@@ -97,20 +98,24 @@ async function setup() {
   liveReactionWindow.setVisible(false);
   mainInteractionPictures.push(liveReactionWindow);
 
-  itguy_neutral_1 = await loadImage("guis/itguy_neutral_1.png")
+  itguy_neutral_1 = await loadImage("guis/itguy_neutral_1.png");
 
   webcam = new Picture(itguy_neutral_1);
   webcam.setPosition(1630, 300);
   webcam.setName("webcam");
   mainInteractionPictures.push(webcam);
 
-  itguy_neutral_1 = await loadImage("guis/itguy_neutral_1.png");
 
 
   itguy_mad_1 = await loadImage("guis/itguy_mad_1.png");
 
 
   itguy_happy_1 = await loadImage("guis/itguy_happy_1.png");
+
+  kgb_neutral_1 = await loadImage("guis/kgb_neutral_1.png");
+  kgb_happy_1 = await loadImage("guis/kgb_happy_1.png");
+  kgb_mad_1 = await loadImage("guis/kgb_mad_1.png");
+  kgb_webcam_1 = await loadImage("guis/kgb_webcam_1.png")
 
   toolbox = new Picture(await loadImage("guis/toolbox.png"));
   toolbox.setPosition(1630, 820);
@@ -142,6 +147,8 @@ async function setup() {
   fileButton.setPosition(707, 350);
   fileButton.setName("fileButton");
   mainInteractionPictures.push(fileButton);
+
+  cacheFileButton = await loadImage("guis/cacheFileButton.png");
 
   interactionButton = await loadImage("guis/unselectedBox.png");
   interactionButtonSelected = await loadImage("guis/selectedBox.png");
@@ -560,6 +567,7 @@ function drawInteraction() {
       chats["tutorial"]["completed"] = true;
       promptSelected++;
       setWebcam("tutorial", itguy_happy_1)
+      kgb_intro_1();
     }
   }
 }
@@ -616,12 +624,62 @@ function failStateSequence() {
 
   })
 
+}
+
+function kgb_intro_1() {
+  
+  addChat("check files", new ChatText("Hey.", true));
+  setWebcam("check files", kgb_neutral_1);
+  addInteractionButton("check files", new InteractionButton("Yeah?", function() {
+    kgb_intro_2()
+  }))
+}
+
+function kgb_intro_2() {
+  addToQueue(1, function() {
+    addChat("check files", new ChatText("I need you to check some files for me.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("check files", new ChatText("I've intercepted a list of hashes from..\nsomewhere.", true))
+  })
+
+  addToQueue(1, function() {
+    setWebcam("check files", kgb_webcam_1)
+  })
 
   
+  addToQueue(2, function() {
+    addChat("check files", new ChatText("It doesn't really matter where.\nCan you open up your camera for me?", true))
+  })
 
+  addToQueue(1, function() {
+    addChat("check files", new ChatText("HQ tells me it's one of the features in your toolbox.", true))
+  })
   
+}
 
-  
+function kgb_hash_game() {
+  console.log("gaming!")
+}
+
+function kgb_intro_3() {
+  addToQueue(1,function() {
+    addChat("check files", new ChatText("Nice, I've gotta convince HQ to bring you behind enemy lines!", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("check files", new ChatText("See those hashes? We've got a datacache from\nFerocia, and we think these are connected.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("check files", new ChatText("I'll send over the cache now.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("check files", new ChatButton(cacheFileButton, true, kgb_hash_game))
+  })
+
 
 }
 
@@ -833,6 +891,10 @@ function keyPressed() {
 
 function cameraButton() {
   console.log("camera pressed!")
+  if (firstCameraOpen && currentChat == "check files") {
+    firstCameraOpen = true;
+    kgb_intro_3()
+  }
   console.log(generateHash())
 }
 
