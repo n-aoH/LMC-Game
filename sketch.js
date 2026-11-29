@@ -35,11 +35,15 @@ async function setup() {
   stage = 0;
   promptSelected = 0;
   fileOpen = false;
+  replacedText = ["There's a tiny click as you're powered off for good.", "All good things must come to an end eventually.",
+    "In your final moments, you hear something about a Project Raven soon to start."]
   fileSelected = "";
   words = [new Word("Atrocia", true), new Word("patriotic", true), new Word("successful", true)
       , new Word("glory", true), new Word("operation", true), new Word("victory", true), new Word("Ferocia", false),
     new Word("discrimination", false), new Word("war crime", false), new Word("suspension", false), new Word("casualties", false),
     new Word("school", false), new Word("bombs", false), new Word("children", false), new Word("inferior", true)];
+
+  recycledMural = await loadImage("guis/recycledMural.png");
 
   
   
@@ -908,13 +912,9 @@ function failStateSequence() {
 // logistics
 function logistics_intro() {
   addChat("Logistics Consulting", new ChatText("Hey clanker.", true));
+  addChat("Logistics Consulting", new ChatText("I hear that you're good with number.", true));
+  addChat("Logistics Consulting", new ChatText("Is that true?", true));
   setWebcam("Logistics Consulting", general_neutral_1);
-  addToQueue(2, function() {
-    addChat("Logistics Consulting", new ChatText("I hear that you're good with number.", true));
-  });
-  addToQueue(1, function() {
-    addChat("Logistics Consulting", new ChatText("Is that true?", true));
-  });
   addToQueue(1, function() {
     addInteractionButton("Logistics Consulting", new InteractionButton("Certainly, sir.", function() {
       addToQueue(1, function() {
@@ -1374,6 +1374,7 @@ function draw() {
     drawFiles();
     if (trust <= 0 && !ending) {
       failStateSequence();
+      intervalTimer = 0;
     }
 
     drawCamera();
@@ -1394,8 +1395,23 @@ function draw() {
     fill(255, 0, 0);
     textSize(50);
     textAlign(CENTER);
-    text("You've been recycled.", width / 2, height / 2);
+    
+    let yOffset = 0;
+    for (let i = 0; i < replacedText.length; i++) {
+      textSize(35)
+      text(replacedText[i], width/2, 800 + yOffset)
+      yOffset+= 40;
+      if (i +1> intervalTimer) {
+        break;
+      }
+    }
+
+    if (replacedText.length + 1 < intervalTimer) {
+    image(recycledMural, width/2, 400)
+    }
   }
+
+  
 
   mouseWasPressed = mouseIsPressed;
 }
