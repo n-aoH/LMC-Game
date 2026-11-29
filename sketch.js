@@ -197,6 +197,7 @@ async function setup() {
   setUpChats()
 
   kgb_intro_1()
+  logistics_intro();
 }
 
 function addToQueue(delay, lambda) {
@@ -591,7 +592,7 @@ function drawFileScrubber() {
           chats["tutorial"]["completed"] = true;
           promptSelected++;
           setWebcam("tutorial", itguy_happy_1)
-          kgb_intro_1();
+          //kgb_intro_1();
         }
       break;
       }
@@ -675,7 +676,6 @@ function failStateSequence() {
 function logistics_intro() {
   addChat("Logistics Consulting", new ChatText("Hey clanker.", true));
   setWebcam("Logistics Consulting", kgb_neutral_1);
-  currentChat = "Logistics Consulting";
   addToQueue(2, function() {
     addChat("Logistics Consulting", new ChatText("I hear that you're good with number.", true));
   });
