@@ -150,6 +150,18 @@ async function setup() {
   chatSelected = await loadImage("guis/chatSelected.png");
   folderClosed = await loadImage("guis/folderClosed.png");
 
+  cameraB = await loadImage("guis/camera.png");
+  cameraHover = await loadImage("guis/cameraHover.png")
+
+  help = await loadImage("guis/help.png");
+  helpHover = await loadImage("guis/helpHover.png");
+
+  library = await loadImage("guis/library.png");
+  libraryHover = await loadImage("guis/libraryHover.png");
+
+  news = await loadImage("guis/news.png");
+  newsHover = await loadImage("guis/newsHover.png");
+
   completedSpacer = new Picture(await loadImage("guis/leftPromptBarPast.png"));
   completedSpacer.setName("completedSpacer");
 
@@ -794,6 +806,22 @@ function keyPressed() {
   }
 }
 
+function cameraButton() {
+  console.log("camera pressed!")
+}
+
+function newsButton() {
+  console.log("news pressed!")
+}
+
+function helpButton() {
+  console.log("help pressed!")
+}
+
+function libraryButton() {
+  console.log("library pressed!")
+}
+
 function draw() {
   mouseClick = mouseIsPressed && !mouseWasPressed;
   
@@ -815,6 +843,18 @@ function draw() {
     drawTrust();
     //chatBox.setVisible(chats[currentChat]["interactions"].length != 0)
     drawImageArray(mainInteractionPictures);
+
+    buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
+    let toolButton = new InteractionButton("",console.log)
+    let toolX = 1515
+    for (let i = 0; i < 4; i++) {
+      toolButton.setImage(buttons[i][0], buttons[i][1]);
+      toolButton.setOnClick(buttons[i][2]);
+      toolButton.setPosition(toolX, 840);
+      toolButton.draw();
+
+      toolX += 80;
+    }
     let interactions = chats[currentChat]["interactions"];
     for (let i = 0; i < interactions.length; i++) {
       let offset = i - (interactions.length-1)/2
@@ -848,7 +888,7 @@ function draw() {
         btn.setImage(chatSelected, chatSelected);
       } else {
         btn.setTextColor(color(173));
-        btn.setImage(folderClosed, folderClosed);
+        btn.setImage(folderClosed, chatHover);
       }
       btn.draw();
     }
@@ -865,10 +905,10 @@ function draw() {
       btn.setOnClick(function() {swapChat(completed[i])});
       if (completed[i] == currentChat) {
         btn.setTextColor(color(0));
-        btn.setImage(chatSelected);
+        btn.setImage(chatSelected, chatSelected);
       } else {
         btn.setTextColor(color(173));
-        btn.setImage(folderClosed);
+        btn.setImage(folderClosed, chatHover);
       }
       btn.draw();
     }
