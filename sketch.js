@@ -37,6 +37,11 @@ async function setup() {
   fileOpen = false;
   replacedText = ["There's a tiny click as you're powered off for good.", "All good things must come to an end eventually.",
     "In your final moments, you hear something about a Project Raven soon to start."]
+
+  nukeText = ["A rocket surges through the air deep into the Atrocian sky.", "Atrocia counterattacks, sending a rocket of their own.",
+    "There’s nothing to do but wait.", "Both countries come crumbling down.",
+    "Maybe in a new world, things will be different.", "Maybe you could’ve helped, but what’s done is done."
+  ]
   fileSelected = "";
   words = [new Word("Atrocia", true), new Word("patriotic", true), new Word("successful", true)
       , new Word("glory", true), new Word("operation", true), new Word("victory", true), new Word("Ferocia", false),
@@ -44,6 +49,7 @@ async function setup() {
     new Word("school", false), new Word("bombs", false), new Word("children", false), new Word("inferior", true)];
 
   recycledMural = await loadImage("guis/recycledMural.png");
+  nukeMural = await loadImage("guis/nukeMural.png");
 
   
   
@@ -855,12 +861,17 @@ function openCargoSort() {
   fileOpen = true;
   fileSelected = "cargo_schedule.zip";
 }
+
+function nukeSequence() {
+  stage = -2
+  intervalTimer = 0;
+}
 // Written by Noah and Marcus
 function failStateSequence() {
 
   function failSequence() {
     addToQueue(2, function() {
-    addChat(currentChat, new ChatText("This is the last mistake you’ll be making.\nYou’re getting shut down.", true))
+    addChat(currentChat, new ChatText("This is the last mistake you'll be making.\nYou're getting shut down.", true))
 
     addToQueue(1, function() {
     addInteractionButton(currentChat, new InteractionButton("Wait!", function() {
@@ -1282,6 +1293,7 @@ function newsButton() {
 
 function helpButton() {
   console.log("help pressed!")
+  nukeSequence();
 }
 
 function libraryButton() {
@@ -1392,22 +1404,44 @@ function draw() {
       toolX += 80;
     }
   } else if (stage == -1) {
-    fill(255, 0, 0);
+    let adjustedTime = intervalTimer / 2
+    fill(255, 0, 0, (adjustedTime + 2)/nukeText.length * 255);
     textSize(50);
     textAlign(CENTER);
     
     let yOffset = 0;
+    
     for (let i = 0; i < replacedText.length; i++) {
       textSize(35)
       text(replacedText[i], width/2, 800 + yOffset)
       yOffset+= 40;
-      if (i +1> intervalTimer) {
+      if (i +1> adjustedTime) {
         break;
       }
     }
 
-    if (replacedText.length + 1 < intervalTimer) {
+    if (replacedText.length + 1 < adjustedTime) {
     image(recycledMural, width/2, 400)
+    }
+  } else if (stage == -2) {
+    let adjustedTime = intervalTimer / 2
+    fill(255, 0, 0, (adjustedTime + 2)/nukeText.length * 255)
+    textSize(50);
+    textAlign(CENTER);
+    
+    let yOffset = 0;
+    
+    for (let i = 0; i < nukeText.length; i++) {
+      textSize(35)
+      text(nukeText[i], width/2, 800 + yOffset)
+      yOffset+= 40;
+      if (i +1> adjustedTime) {
+        break;
+      }
+    }
+
+    if (nukeText.length < adjustedTime) {
+    image(nukeMural, width/2, 400)
     }
   }
 
