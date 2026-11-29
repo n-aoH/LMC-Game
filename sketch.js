@@ -747,7 +747,6 @@ function logistics_intro() {
 function logistics_intro_1() {
   addToQueue(1, function() {
     let btn = new ChatButton(cargoScheduleFileButton, true, openCargoSort);
-    btn.setClicks(1);
     addChat("Logistics Consulting", btn);
   });
 }
