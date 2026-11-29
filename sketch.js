@@ -165,6 +165,11 @@ async function setup() {
   completedSpacer = new Picture(await loadImage("guis/leftPromptBarPast.png"));
   completedSpacer.setName("completedSpacer");
 
+  randomHashes = new Set();
+  while (randomHashes.size < 10) {
+    randomHashes.add(generateHash())
+  }
+
 
 
   //sfx
@@ -563,13 +568,13 @@ function failStateSequence() {
 
   function failSequence() {
     addToQueue(2, function() {
-    addChat("tutorial", new ChatText("This is the last mistake you’ll be making.\nYou’re getting shut down.", true))
+    addChat(currentChat, new ChatText("This is the last mistake you’ll be making.\nYou’re getting shut down.", true))
 
     addToQueue(1, function() {
-    addInteractionButton("tutorial", new InteractionButton("Wait!", function() {
-      addChat("tutorial", new ChatText("wait!", false))
+    addInteractionButton(currentChat, new InteractionButton("Wait!", function() {
+      addChat(currentChat, new ChatText("wait!", false))
       addToQueue(2, function() {
-        addChat("tutorial", new ChatText("No, you've proven yourself already.", true))
+        addChat(currentChat, new ChatText("No, you've proven yourself already.", true))
       })
       addToQueue(3, function() {
     stage = -1;
@@ -582,12 +587,12 @@ function failStateSequence() {
 
   ending = true;
   addToQueue(0,function() {
-    addChat("tutorial", new ChatText("Seriously? We invested all that money into this tech just for you\nto mess it up?", true))
+    addChat(currentChat, new ChatText("Seriously? We invested all that money into this tech just for you\nto mess it up?", true))
   })
 
   addToQueue(1,function() {
-    addInteractionButton("tutorial", new InteractionButton("You're right.", function() {
-      addChat("tutorial", new ChatText("You’re absolutely right to push back on that, it’s not just\nwhat I failed to redact, but what I redacted too much.\nIn the future, it’s absolutely crucial that we delve\ninto this sensitive balance to make\nsure no more mistakes happen!", false))
+    addInteractionButton(currentChat, new InteractionButton("You're right.", function() {
+      addChat(currentChat, new ChatText("You’re absolutely right to push back on that, it’s not just\nwhat I failed to redact, but what I redacted too much.\nIn the future, it’s absolutely crucial that we delve\ninto this sensitive balance to make\nsure no more mistakes happen!", false))
       addToQueue(4, function() {
         failSequence();
       })
@@ -599,9 +604,9 @@ function failStateSequence() {
   })
 
   addToQueue(0, function() {
-    addInteractionButton("tutorial", new InteractionButton("Make me!", function() {
-      addChat("tutorial", new ChatText("Make me!", false));
-      addToQueue(2, function() { addChat("tutorial",new ChatText("Beligerent, too? I should've known better.", true)) });
+    addInteractionButton(currentChat, new InteractionButton("Make me!", function() {
+      addChat(currentChat, new ChatText("Make me!", false));
+      addToQueue(2, function() { addChat(currentChat,new ChatText("Beligerent, too? I should've known better.", true)) });
 
       addToQueue(2, function() {
         failSequence();
@@ -770,6 +775,17 @@ class InteractionButton {
   }
 }
 
+function generateHash() {
+
+  const chars = "0123456789ABCDEF"
+  let returned = "";
+  for (let i = 0; i < 6; i++) {
+    returned += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+
+  return returned;
+}
+
 // Written by Marcus
 class SoundEffect {
   constructor(name, sfx) {
@@ -817,6 +833,7 @@ function keyPressed() {
 
 function cameraButton() {
   console.log("camera pressed!")
+  console.log(generateHash())
 }
 
 function newsButton() {
