@@ -716,13 +716,21 @@ class InteractionButton {
     this.text = text
   }
 
-  setTextColor(textColor) {
+  setTextColor(textColor, textColor2) {
     this.textColor = textColor;
+    if (textColor2 === undefined) {
+      this.altTextColor = textColor;
+    } else {
+      this.altTextColor = textColor2;
+    }
   }
 
   setImage(image, hover) {
     this.pic = image;
     this.hoverPic = hover;
+    if (hover === undefined) {
+      this.hoverPic = image;
+    }
     this.dim = [image.width, image.height]
   }
 
@@ -748,6 +756,7 @@ class InteractionButton {
     } else { //regular reusable button
       fill(this.textColor);
       if (hover) {
+        fill(this.altTextColor);
         image(this.hoverPic, this.x, this.y);
       } else {
         image(this.pic, this.x, this.y)
@@ -885,9 +894,9 @@ function draw() {
       btn.setOnClick(function() {swapChat(in_progress[i])})
       if (in_progress[i] == currentChat) {
         btn.setTextColor(color(0));
-        btn.setImage(chatSelected, chatSelected);
+        btn.setImage(chatSelected);
       } else {
-        btn.setTextColor(color(173));
+        btn.setTextColor(color(173), color(0));
         btn.setImage(folderClosed, chatHover);
       }
       btn.draw();
@@ -905,9 +914,9 @@ function draw() {
       btn.setOnClick(function() {swapChat(completed[i])});
       if (completed[i] == currentChat) {
         btn.setTextColor(color(0));
-        btn.setImage(chatSelected, chatSelected);
+        btn.setImage(chatSelected);
       } else {
-        btn.setTextColor(color(173));
+        btn.setTextColor(color(173), color(0));
         btn.setImage(folderClosed, chatHover);
       }
       btn.draw();
