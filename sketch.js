@@ -1610,8 +1610,8 @@ function draw() {
       intervalTimer = 0;
     }
 
-    drawCamera();
     drawNews();
+    drawCamera();
     toolbox.draw();
     buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
     let toolButton = new InteractionButton("",console.log)
