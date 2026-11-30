@@ -440,6 +440,7 @@ function drawTrust() {
 
   visualTrust = tween(visualTrust, trust, 0.1);
   visualHue = tween(visualHue, currentHue, 0.1);
+  visualTrust = constrain(visualTrust, 0, 100);
   currentHue = ((visualTrust / 100) * 112);
   colorMode(HSB, 360, 100, 100);
   fill(visualHue, 60, 91);
@@ -739,6 +740,7 @@ function drawFiles() {
           fileOpen = false;
           setWebcam("check files", kgb_happy_1);
           chats["check files"]["completed"] = true;
+          trust += 5
           addToQueue(2, function() {
             addChat("check files", new ChatText("Thanks. HQ will be delighted.", true))
           });
@@ -1461,6 +1463,7 @@ function helpButton() {
   } else {
     nuclearTriadWindow.tweenTo(width + 500,height / 2)
     fileOpen = false;
+    fileSelected = "";
     //nuclearTriadWindow.setVisible(false)
   }
   console.log("help pressed!")
@@ -1618,6 +1621,9 @@ function draw() {
       toolButton.setImage(buttons[i][0], buttons[i][1]);
       toolButton.setOnClick(buttons[i][2]);
       toolButton.setPosition(toolX, 840);
+      if (i == 3 && !nukeWindowOpen) {
+        toolButton.setRespectFileOpen(true)
+      }
       toolButton.draw();
 
       toolX += 80;
