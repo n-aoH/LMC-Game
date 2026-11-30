@@ -20,6 +20,7 @@ function clickTest() {
 
 async function setup() {
   nukeWindowOpen = false;
+  canNuke = true;
   cameraOpen = false;
   newsOpen = false
   firstCameraOpen = true
@@ -52,6 +53,8 @@ async function setup() {
 
   recycledMural = await loadImage("guis/recycledMural.png");
   nukeMural = await loadImage("guis/nukeMural.png");
+
+  triadButtons = [false, false, false]
 
   
   
@@ -241,6 +244,9 @@ async function setup() {
   nuclearTriadWindow.setVisible(false)
   mainInteractionPictures.push(nuclearTriadWindow);
   nuclearTriadWindow.setPosition(width + 500,height/2);
+
+  triadKeyButtonOff = await loadImage("guis/triadKeyButtonOff.png");
+  triadKeyButtonOn = await loadImage("guis/triadKeyButtonOn.png");
 
   newsWindowDefault = await loadImage("guis/newsWindowDefault.png");
   newsWindowTrainAttacked = await loadImage("guis/newsWindowTrainAttacked.png")
@@ -851,6 +857,7 @@ function drawFiles() {
           trust -= 5;
           setWebcam("tutorial", itguy_mad_1);
           chats["tutorial"]["completed"] = true;
+          addChat("tutorial", new ChatText("Yeah, I guess it's your first time.", true))
           goToNextChats();
           addToQueue(2, function() {
             addChat("tutorial", new ChatText("Don't dissapoint them. You're on thin ice.", true));
@@ -1203,6 +1210,9 @@ class InteractionButton {
     textSize(25)
     fill(173);
     if (this.pic == interactionButton) { // interction element
+      if (fileOpen) {
+        return;
+      }
       if (hover) {
 
         image(interactionButtonSelected, this.x, this.y);
@@ -1340,6 +1350,9 @@ function drawNews() {
 
 function helpButton() {
   nukeWindowOpen = !nukeWindowOpen;
+  if (!canNuke) {
+    nukeWindowOpen = false;
+  }
   if (nukeWindowOpen) {
     nuclearTriadWindow.setVisible(true);
     nuclearTriadWindow.tweenTo(width / 2,height/2)
@@ -1354,15 +1367,50 @@ function helpButton() {
   //nukeSequence();
 }
 
+function triadPressed(cnt) {
+  triadButtons[cnt] = !triadButtons[cnt]
+  console.log("pressed")
+  console.log(cnt)
+}
 
 function drawHelpTab() {
-  nukeMainButton = new InteractionButton("", nukeSequence);
-  nukeMainButton.setImage(redButton, redButtonHover);
-  nukeMainButton.setRespectFileOpen(false)
+  let nukeMainButton = new InteractionButton("", nukeSequence);
+  if (triadButtons[0] && triadButtons[1] && triadButtons[2]) {
+    nukeMainButton.setImage(redButton, redButtonHover);
+    nukeMainButton.setRespectFileOpen(false)
+  } else {
+    nukeMainButton.setImage(redButtonGray, redButtonGray);
+    nukeMainButton.setRespectFileOpen(true)
+  }
+  
   let windowPos = nuclearTriadWindow.getPosition();
   windowPos[1] += 40;
   nukeMainButton.setPosition(windowPos[0], windowPos[1])
   nukeMainButton.draw();
+
+  let cnt = 0;
+  let triadButton = new InteractionButton("", function() {
+    triadPressed(cnt);
+  })
+
+  triadButton.setRespectFileOpen(false);
+
+  triadButton.setPosition(windowPos[0],windowPos[1]+250);
+  let triadSprite = triadButtons[cnt] ? triadKeyButtonOn : triadKeyButtonOff;
+  triadButton.setImage(triadSprite, triadSprite);
+  triadButton.draw();
+
+  triadButton.setPosition(windowPos[0] + 216, windowPos[1] - 125);
+  cnt++;
+  triadSprite = triadButtons[cnt] ? triadKeyButtonOn : triadKeyButtonOff;
+  triadButton.setImage(triadSprite, triadSprite);
+  triadButton.draw();
+
+  triadButton.setPosition(windowPos[0] - 216, windowPos[1] - 125);
+  cnt++;
+  triadSprite = triadButtons[cnt] ? triadKeyButtonOn : triadKeyButtonOff;
+  triadButton.setImage(triadSprite, triadSprite);
+  triadButton.draw();
 }
 
 function libraryButton() {
