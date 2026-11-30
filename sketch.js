@@ -20,7 +20,7 @@ function clickTest() {
 
 async function setup() {
   nukeWindowOpen = false;
-  canNuke = false;
+  canNuke = true;
   cameraOpen = false;
   newsOpen = false
   firstCameraOpen = true
@@ -1492,13 +1492,7 @@ function helpButton() {
     nuclearTriadWindow.setVisible(true);
     nuclearTriadWindow.tweenTo(width / 2, height / 2);
     //
-    let closeButton = new InteractionButton("", function() {
-      fileOpen = false;
-    });
-    closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
-    closeButton.setPosition(1920, 63);
-    closeButton.setRespectFileOpen(false);
-    closeButton.tweenTo(1373, 63);
+    
     //
     fileOpen = true;
     fileSelected = "";
@@ -1556,6 +1550,14 @@ function drawHelpTab() {
   triadSprite = triadButtons[cnt] ? triadKeyButtonOn : triadKeyButtonOff;
   triadButton.setImage(triadSprite, triadSprite);
   triadButton.draw();
+
+  let closeButton = new InteractionButton("", function() {
+    helpButton();
+  });
+  closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+  closeButton.setPosition(windowPos[0]+415, windowPos[1]-516);
+  closeButton.setRespectFileOpen(false);
+  closeButton.draw();
 }
 
 function libraryButton() {
