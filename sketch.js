@@ -1154,7 +1154,9 @@ function kgb_intro_3() {
   })
 
   addToQueue(2, function() {
-    addChat("check files", new ChatButton(cacheFileButton, true, kgb_hash_game))
+    let cacheButton =  new ChatButton(cacheFileButton, true, kgb_hash_game)
+    cacheButton.setClicks(1)
+    addChat("check files", cacheButton)
   })
 
   
