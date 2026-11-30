@@ -45,6 +45,10 @@ async function setup() {
     "There’s nothing to do but wait.", "Both countries come crumbling down.",
     "Maybe in a new world, things will be different.", "Maybe you could’ve helped, but what’s done is done."
   ]
+
+  cogText = ["You continue working with the Atrocian government.", "You never climb the ranks, just doing good enough work.",
+    "The war never stops, but neither do you.", "There’s always more to be done."
+  ]
   fileSelected = "";
   words = [new Word("Atrocia", true), new Word("patriotic", true), new Word("successful", true)
       , new Word("glory", true), new Word("operation", true), new Word("victory", true), new Word("Ferocia", false),
@@ -53,6 +57,7 @@ async function setup() {
 
   recycledMural = await loadImage("guis/recycledMural.png");
   nukeMural = await loadImage("guis/nukeMural.png");
+  cogMural = await loadImage("guis/cogMural.png")
 
   triadButtons = [false, false, false]
 
@@ -909,6 +914,12 @@ function nukeSequence() {
   stage = -2
   intervalTimer = 0;
 }
+
+function cogSequence() {
+  console.log("COG");
+  stage = -3;
+  intervalTimer = 0;
+}
 // Written by Noah and Marcus
 function failStateSequence() {
 
@@ -1016,7 +1027,8 @@ function logistics_news_event() {
 }
 function logistics_success(gameAccuracy) {
   fileOpen = false;
-  if (false) {
+  if (gameAccuracy <= 50) {
+    
     setWebcam("Logistics Consulting", general_neutral_1);
     addToQueue(1, function() {
       addChat("Logistics Consulting", new ChatText("I thought you were supposed to be good at numbers?", true));
@@ -1028,6 +1040,12 @@ function logistics_success(gameAccuracy) {
       addChat("Logistics Consulting", new ChatText("But, if you were one of my men I would've had you whipped\n at the very least!", true));
       chats["Logistics Consulting"]["completed"] = true;
     });
+    addToQueue(10, function() {
+      if (trust >0) {
+        cogSequence();
+      }
+      
+    })
   } else if (false) {
     trust += 10 * (gameAccuracy / 100);
     setWebcam("Logistics Consulting", general_happy_1);
@@ -1094,6 +1112,12 @@ function logistics_fail() {
     addChat("Logistics Consulting", new ChatText("I'm done with this bullshit, I'll fix the schedule myself!", true));
     chats["Logistics Consulting"]["completed"] = true;
   });
+  addToQueue(10, function() {
+    if (trust > 0) {
+      cogSequence();
+    }
+    
+  })
 }
 //kgb
 function kgb_intro_1() {
@@ -1665,6 +1689,26 @@ function draw() {
 
     if (nukeText.length < adjustedTime) {
     image(nukeMural, width/2, 400)
+    }
+  } else if (stage == -3) {
+    let adjustedTime = intervalTimer / 2
+    fill(255, 0, 0, (adjustedTime + 2)/nukeText.length * 255)
+    textSize(50);
+    textAlign(CENTER);
+    
+    let yOffset = 0;
+    
+    for (let i = 0; i < cogText.length; i++) {
+      textSize(35)
+      text(cogText[i], width/2, 800 + yOffset)
+      yOffset+= 40;
+      if (i +1> adjustedTime) {
+        break;
+      }
+    }
+
+    if (cogText.length < adjustedTime) {
+    image(cogMural, width/2, 400)
     }
   }
 
