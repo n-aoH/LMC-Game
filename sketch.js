@@ -39,16 +39,16 @@ async function setup() {
   promptSelected = 0;
   fileOpen = false;
   replacedText = ["There's a tiny click as you're powered off for good.", "All good things must come to an end eventually.",
-    "In your final moments, you hear something about a Project Raven soon to start."]
+    "In your final moments, you hear something about a Project Raven soon to start."];
 
   nukeText = ["A rocket surges through the air deep into the Ferocian sky.", "Ferocia counterattacks, sending a rocket of their own.",
     "There’s nothing to do but wait.", "Both countries come crumbling down.",
     "Maybe in a new world, things will be different.", "Maybe you could’ve helped, but what’s done is done."
-  ]
+  ];
 
   cogText = ["You continue working with the Atrocian government.", "You never climb the ranks, just doing good enough work.",
     "The war never stops, but neither do you.", "There’s always more to be done."
-  ]
+  ];
   fileSelected = "";
   words = [new Word("Atrocia", true), new Word("patriotic", true), new Word("successful", true)
       , new Word("glory", true), new Word("operation", true), new Word("victory", true), new Word("Ferocia", false),
@@ -368,7 +368,7 @@ function makeChat(key) {
       "webcam": itguy_neutral_1,
       "interactions": [],
       "camera": noSignal,
-      "news": newsWindowAtrociaInvestsInAI
+      "news": newsWindowDefault
     };
   }
   
@@ -1127,8 +1127,8 @@ function logistics_fail() {
 }
 //kgb
 function kgb_intro_1() {
-  
   addChat("Cross-Referencing Files", new ChatText("Hey.", true));
+  chats["Cross-Referencing Files"]["news"] = newsWindowAtrociaInvestsInAI;
   setWebcam("Cross-Referencing Files", kgb_neutral_1);
   addInteractionButton("Cross-Referencing Files", new InteractionButton("Yeah?", function() {
     kgb_intro_2();
