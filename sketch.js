@@ -41,7 +41,7 @@ async function setup() {
   replacedText = ["There's a tiny click as you're powered off for good.", "All good things must come to an end eventually.",
     "In your final moments, you hear something about a Project Raven soon to start."]
 
-  nukeText = ["A rocket surges through the air deep into the Atrocian sky.", "Atrocia counterattacks, sending a rocket of their own.",
+  nukeText = ["A rocket surges through the air deep into the Ferocian sky.", "Ferocia counterattacks, sending a rocket of their own.",
     "There’s nothing to do but wait.", "Both countries come crumbling down.",
     "Maybe in a new world, things will be different.", "Maybe you could’ve helped, but what’s done is done."
   ]
@@ -1411,7 +1411,7 @@ function cameraButton() {
   }
 
   
-  cameraOpen = true;
+  cameraOpen = !cameraOpen;
 }
 
 function drawCamera() {
@@ -1432,14 +1432,11 @@ function drawCamera() {
       }
     }
 
-    if (!mouseIsPressed) {
-      cameraOpen = false;
-    }
   }
 }
 
 function newsButton() {
-  newsOpen = true;
+  newsOpen = !newsOpen;
   console.log("news pressed!")
 }
 
@@ -1449,9 +1446,6 @@ function drawNews() {
     image(newsPicture, width/2, height/2)
   }
 
-  if (!mouseIsPressed) {
-    newsOpen = false
-  }
 }
 
 function helpButton() {
