@@ -20,7 +20,7 @@ function clickTest() {
 
 async function setup() {
   nukeWindowOpen = false;
-  canNuke = true;
+  canNuke = false;
   cameraOpen = false;
   newsOpen = false
   firstCameraOpen = true
@@ -1555,7 +1555,7 @@ function drawHelpTab() {
     helpButton();
   });
   closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
-  closeButton.setPosition(windowPos[0]+415, windowPos[1]-516);
+  closeButton.setPosition(windowPos[0]+415, windowPos[1]-517);
   closeButton.setRespectFileOpen(false);
   closeButton.draw();
 }
