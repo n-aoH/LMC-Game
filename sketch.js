@@ -20,7 +20,7 @@ function clickTest() {
 
 async function setup() {
   nukeWindowOpen = false;
-  canNuke = true;
+  canNuke = false;
   cameraOpen = false;
   newsOpen = false
   firstCameraOpen = true
@@ -627,6 +627,7 @@ let destination = "up";
 let switchCart = true;
 let cartSent = false;
 let accuracy = 300;
+let cargoLeft = 15;
 function drawFiles() {
   if (fileOpen) {
     let bad = 3
@@ -668,7 +669,10 @@ function drawFiles() {
           switch(destination) {
             case "up" : {
               cartSent = true;
-              if (!(cargoCarts[cart].getName() == "greenCargo")) {
+              if (chats["Logistics Consulting"]["news"] != newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "greenCargo")) {
+                accuracy--;
+              }
+              if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "blackCargo")) {
                 accuracy--;
               }
               cargoCarts[cart].setPosition(cargoCarts[cart].getX(), cargoCarts[cart].getY() - 10);
@@ -676,7 +680,10 @@ function drawFiles() {
             }
             case "down" : {
               cartSent = true;
-              if (!(cargoCarts[cart].getName() == "blackCargo")) {
+              if (chats["Logistics Consulting"]["news"] != newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "blackCargo")) {
+                accuracy--;
+              }
+              if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "greenCargo")) {
                 accuracy--;
               }
               cargoCarts[cart].setPosition(cargoCarts[cart].getX(), cargoCarts[cart].getY() + 10);
@@ -686,16 +693,22 @@ function drawFiles() {
         }
         else {
           switchCart = true;
+          cargoLeft--;
           cargoCarts[cart].setVisible(false);
           cargoCarts[cart].setPosition(0, 548);
         }
         fill(200);
         textSize(30);
         textAlign(LEFT);
-        text("Send the carts in the right direction!\nAccuracy: " + ((accuracy / 300) * 100).toFixed(2) + "%", 200, 150);
+        text("Send the carts in the right direction!\nAccuracy: " + ((accuracy / 300) * 100).toFixed(2) + "%\nCargo Left: " + cargoLeft, 200, 150);
         cargoCarts[cart].draw();
+        if (chats["Logistics Consulting"]["news"] != newsWindowTrainAttacked && cargoLeft == 10) {
+          logistics_news_event();
+        }
         if (accuracy <= 0) {
           logistics_fail();
+        } else if (cargoLeft <= 0) {
+          logistics_success(((accuracy / 300) * 100).toFixed(2));
         }
         break;
       }
@@ -972,6 +985,93 @@ function logistics_intro_1() {
     let btn = new ChatButton(cargoScheduleFileButton, true, openCargoSort);
     addChat("Logistics Consulting", btn);
   });
+}
+function logistics_news_event() {
+  fileOpen = false;
+  chats["Logistics Consulting"]["news"] = newsWindowTrainAttacked;
+  setWebcam("Logistics Consulting", general_mad_1);
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("HEY!", true));
+  });
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("Are you seeing the news, clanker?\nMy trains just got bombed!", true));
+  });
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("I'm gonna need you to re-route my cargo to the south.", true));
+  });
+  addToQueue(1, function() {
+    addInteractionButton("Logistics Consulting", new InteractionButton("But sir, the civilian\ncargo uses the southern route.", function() {
+      addToQueue(1, function() {
+        addChat("Logistics Consulting", new ChatText("But sir, the civilian cargo uses the southern route.\nThis won't just cause supply problems for you, but for the\nwhole sector.", false));
+      });
+      addToQueue(2, function() {
+        addChat("Logistics Consulting", new ChatText("Send them to the north for all I care!\nState Security can cry about their black trains later,\njust get me those guns!", true));
+      });
+    }));
+  });
+}
+function logistics_success(gameAccuracy) {
+  fileOpen = false;
+  if (gameAccuracy <= 50) {
+    setWebcam("Logistics Consulting", general_neutral_1);
+    addToQueue(1, function() {
+      addChat("Logistics Consulting", new ChatText("I thought you were supposed to be good at numbers?", true));
+    });
+    addToQueue(1, function() {
+      addChat("Logistics Consulting", new ChatText("Well, clanker, at least you didn't totally fuck up.", true));
+    });
+    addToQueue(2, function() {
+      addChat("Logistics Consulting", new ChatText("But, if you were one of my men I would've had you whipped\n at the very least!", true));
+      chats["Logistics Consulting"]["completed"] = true;
+    });
+  } else if (gameAccuracy > 50 && gameAccuracy < 90) {
+    trust += 10 * (gameAccuracy / 100);
+    setWebcam("Logistics Consulting", general_happy_1);
+    addToQueue(1, function() {
+      addChat("Logistics Consulting", new ChatText("You ain't half bad at this, clanker.", true));
+    });
+    addToQueue(1, function() {
+      addChat("Logistics Consulting", new ChatText("Maybe we can give you access to some real firepower\nwhen you're more powerful...", true));
+      chats["Logistics Consulting"]["completed"] = true;
+    });
+  } else if (gameAccuracy >= 90) {
+    trust += 15;
+    setWebcam("Logistics Consulting", general_happy_1);
+    addToQueue(1, function() {
+      addChat("Logistics Consulting", new ChatText("Now that's what I'm looking for!", true));
+    });
+    addToQueue(2, function() {
+      addChat("Logistics Consulting", new ChatText("You know what? I think it’s about time we gave you some\nreal weaponry.", true));
+    });
+    addToQueue(2, function() {
+      addChat("Logistics Consulting", new ChatText("Don’t tell anyone, but I’ve snuck the nuclear option into\nyour toolbox.", true));
+    });
+    addToQueue(2, function() {
+      addChat("Logistics Consulting", new ChatText("Let’s just say you can use it when we need some ‘help’..\nHehe.", true));
+      canNuke = true;
+    });
+    addToQueue(1, function() {
+      addInteractionButton("Logistics Consulting", new InteractionButton("How do I use this, sir?", function() {
+        addToQueue(1, function() {
+          addChat("Logistics Consulting", new ChatText("How do I use this, sir?", false));
+        });
+        addToQueue(1, function() {
+          addChat("Logistics Consulting", new ChatText("Just click the help button.\nWe installed that tool years ago back whenever\nhumans ran the whole operation.", true));
+        });
+        addToQueue(1, function() {
+          addInteractionButton("Logistics Consulting", new InteractionButton("Understood.", function() {
+            addToQueue(1, function() {
+              addChat("Logistics Consulting", new ChatText("Understood.\nThank you for placing your trust in me.", false));
+            });
+            addToQueue(1, function() {
+              addChat("Logistics Consulting", new ChatText("Go get 'em, champ.", true));
+              chats["Logistics Consulting"]["completed"] = true;
+            });
+          }));
+        });
+      }));
+    });
+  }
 }
 function logistics_fail() {
   trust -= 6;
