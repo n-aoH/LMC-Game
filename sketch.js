@@ -787,22 +787,23 @@ function drawFiles() {
             addToQueue(2, function() {
               addChat("Cross-Referencing Files", new ChatText("whatever.", true))
               logistics_intro();
-            })
+            });
           }
           
         }
         cacheZipWindow.draw();
-        let gameButton = new InteractionButton("", trash)
+        let gameButton = new InteractionButton("", trash);
         let fileInQuestion = hashArray[0];
 
         if (fileInQuestion === undefined) {
-          endGame()
+          endGame();
           break;
         }
 
         image(blankFile, width/2, height/2 - 100);
+        fill(0);
         text(fileInQuestion, width/2, height/2 - 100);
-        fill(255)
+        fill(255);
         text("Fails left: "+fileMisses, width/2, height/2 + 200);
 
         
@@ -1463,10 +1464,10 @@ function drawCamera() {
       
       textSize(50);
       textAlign(CENTER);
-      fill(0)
+      fill(0);
       for (let i = 0; i < badHashes.length; i++) {
-        text(badHashes[i],1100,ypos)
-        ypos += 70
+        text(badHashes[i],1100,ypos);
+        ypos += 70;
       }
     }
 
