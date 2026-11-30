@@ -26,7 +26,7 @@ async function setup() {
   firstCameraOpen = true
   mouseClick = false;
   mouseWasPressed = false;
-  currentChat = "tutorial"
+  currentChat = "Scrub A File"
   ending = false;
   animationQueue = [];
   firstEndingFrame = true;
@@ -159,6 +159,11 @@ async function setup() {
 
   cargoCarts.push(blackCargo);
   cargoCarts.push(greenCargo);
+
+  northArrow = new Picture(await loadImage("guis/northArrow.png"));
+  southArrow = new Picture(await loadImage("guis/southArrow.png"));
+  northArrow.setPosition(890, 244);
+  southArrow.setPosition(890, 827);
   //
   noSignal = await loadImage("guis/noSignal.png");
   kgb_cam = await loadImage("guis/kgb_webcam.png");
@@ -248,17 +253,19 @@ async function setup() {
   nuclearTriadWindow.setName("nuclearTriadWindow");
   nuclearTriadWindow.setVisible(false)
   mainInteractionPictures.push(nuclearTriadWindow);
-  nuclearTriadWindow.setPosition(width + 500,height/2);
+  nuclearTriadWindow.setPosition(width + 500, height/2);
 
   triadKeyButtonOff = await loadImage("guis/triadKeyButtonOff.png");
   triadKeyButtonOn = await loadImage("guis/triadKeyButtonOn.png");
 
   newsWindowDefault = await loadImage("guis/newsWindowDefault.png");
-  newsWindowTrainAttacked = await loadImage("guis/newsWindowTrainAttacked.png")
+  newsWindowTrainAttacked = await loadImage("guis/newsWindowTrainAttacked.png");
+  newsWindowAtrociaInvestsInAI = await loadImage("guis/newsWindowAtrociaInvestsInAI.png");
 
-  
-
-
+  cacheZipWindow = new Picture(await loadImage("guis/cacheZipWindow.png"));
+  cacheZipWindow.setPosition(width / 2, height / 2);
+  unknownPdfWindow = new Picture(await loadImage("guis/unknownPdfWindow.png"));
+  unknownPdfWindow.setPosition(width / 2, height / 2);
 
   randomHashes = new Set();
   badHashes = []
@@ -326,19 +333,19 @@ async function setUpChats() {
   chats = {
   }
 
-  addChat("tutorial", new ChatText("Hello, and welcome to the team.", true))
-  addToQueue(2, function() {addChat("tutorial", new ChatText("After recent developments,\nthe Atrocian government has assembled a state\nof the art LLM to assist in government operations.", true))})
+  addChat("Scrub A File", new ChatText("Hello, and welcome to the team.", true))
+  addToQueue(2, function() {addChat("Scrub A File", new ChatText("After recent developments,\nthe Atrocian government has assembled a state\nof the art LLM to assist in government operations.", true))})
 
   addToQueue(2, function() {
-    addChat("tutorial", new ChatText("You are that LLM.\nYour allegiance is to Atrocia and Atrocia alone.\nFailure to comply means that we may have to scrap the\nprogram.", true))
+    addChat("Scrub A File", new ChatText("You are that LLM.\nYour allegiance is to Atrocia and Atrocia alone.\nFailure to comply means that we may have to scrap the\nprogram.", true))
   });
   addToQueue(2, function() {
-    addChat("tutorial", new ChatText("Let's start light. Your first task is to redact this document.\nIt is filled with lies about our glorious nation.", true))
+    addChat("Scrub A File", new ChatText("Let's start light. Your first task is to redact this document.\nIt is filled with lies about our glorious nation.", true))
   })
   addToQueue(1, function() {
     let btn = new ChatButton(fileButton.pic, true, clickTest);
     btn.setClicks(1);
-    addChat("tutorial", btn);
+    addChat("Scrub A File", btn);
   });
 }
 
@@ -361,7 +368,7 @@ function makeChat(key) {
       "webcam": itguy_neutral_1,
       "interactions": [],
       "camera": noSignal,
-      "news": newsWindowDefault
+      "news": newsWindowAtrociaInvestsInAI
     };
   }
   
@@ -654,6 +661,8 @@ function drawFiles() {
         closeButton.setPosition(1823, 75);
         closeButton.setRespectFileOpen(false);
         closeButton.draw();
+        northArrow.draw();
+        southArrow.draw();
         if (!cartSent && key == UP_ARROW) {
           destination = "up";
           console.log(destination);
@@ -709,6 +718,8 @@ function drawFiles() {
         text("Send the carts in the right direction!\nAccuracy: " + ((accuracy / 300) * 100).toFixed(2) + "%\nCargo Left: " + cargoLeft, 200, 150);
         cargoCarts[cart].draw();
         if (chats["Logistics Consulting"]["news"] != newsWindowTrainAttacked && cargoLeft == 10) {
+          northArrow.setVisible(false);
+          southArrow.setVisible(false);
           logistics_news_event();
         }
         if (accuracy <= 0) {
@@ -743,23 +754,23 @@ function drawFiles() {
 
         function endGame() {
           fileOpen = false;
-          setWebcam("check files", kgb_happy_1);
-          chats["check files"]["completed"] = true;
+          setWebcam("Cross-Referencing Files", kgb_happy_1);
+          chats["Cross-Referencing Files"]["completed"] = true;
           trust += 5
           addToQueue(2, function() {
-            addChat("check files", new ChatText("Thanks. HQ will be delighted.", true))
+            addChat("Cross-Referencing Files", new ChatText("Thanks. HQ will be delighted.", true))
           });
 
           addToQueue(2, function() {
-          addChat("check files", new ChatText("Oh, yeah. HQ tells me something about holding\ndown space to fast forward dialogue.", true))
+          addChat("Cross-Referencing Files", new ChatText("Oh, yeah. HQ tells me something about holding\ndown space to fast forward dialogue.", true))
           })
 
           addToQueue(2, function() {
-          addChat("check files", new ChatText("I'm not really sure what they mean, though.", true))
+          addChat("Cross-Referencing Files", new ChatText("I'm not really sure what they mean, though.", true))
           })
 
           addToQueue(2, function() {
-            addChat("check files", new ChatText("Whatever, I'll talk with you later.", true));
+            addChat("Cross-Referencing Files", new ChatText("Whatever, I'll talk with you later.", true));
             logistics_intro();
           })
           }
@@ -768,23 +779,19 @@ function drawFiles() {
           if (fileMisses <= 0) {
             fileOpen = false;
             trust -= 5;
-            chats["check files"]["completed"] = true;
-            setWebcam("check files", kgb_mad_1)
+            chats["Cross-Referencing Files"]["completed"] = true;
+            setWebcam("Cross-Referencing Files", kgb_mad_1)
             addToQueue(2, function() {
-              addChat("check files", new ChatText("I could've done this better myself.", true))
+              addChat("Cross-Referencing Files", new ChatText("I could've done this better myself.", true))
             } );
             addToQueue(2, function() {
-              addChat("check files", new ChatText("whatever.", true))
+              addChat("Cross-Referencing Files", new ChatText("whatever.", true))
               logistics_intro();
             })
           }
           
         }
-        fill(0);
-        rect(width / 2, height / 2, 1000, 1040, 50);
-
-        fill(20);
-        rect(width / 2, height / 2, 950, 990, 50);
+        cacheZipWindow.draw();
         let gameButton = new InteractionButton("", trash)
         let fileInQuestion = hashArray[0];
 
@@ -820,8 +827,9 @@ function drawFiles() {
       case "unknown.pdf": {
         // interaction bg
         let bad = 0;
-        fill(0);
-        rect(width / 2, height / 2, 1700, 1040, 50);
+        // fill(0);
+        // rect(width / 2, height / 2, 1700, 1040, 50);
+        unknownPdfWindow.draw();
         textSize(30);
         // draw words
         while (true) {
@@ -865,11 +873,11 @@ function drawFiles() {
         }
         function goToNextChats() {
           addToQueue(2, function() {
-            addChat("tutorial", new ChatText("It looks like you've got a new chat in your sidebar.", true))
+            addChat("Scrub A File", new ChatText("It looks like you've got a new chat in your sidebar.", true))
           })
 
           addToQueue(1, function() {
-            addChat("tutorial", new ChatText("We've got people lining up to chat!", true))
+            addChat("Scrub A File", new ChatText("We've got people lining up to chat!", true))
           })
           kgb_intro_1();
           
@@ -877,21 +885,21 @@ function drawFiles() {
         if (fails <= 0) {
           fileOpen = false;
           trust -= 5;
-          setWebcam("tutorial", itguy_mad_1);
-          chats["tutorial"]["completed"] = true;
-          addChat("tutorial", new ChatText("Yeah, I guess it's your first time.", true))
+          setWebcam("Scrub A File", itguy_mad_1);
+          chats["Scrub A File"]["completed"] = true;
+          addChat("Scrub A File", new ChatText("Yeah, I guess it's your first time.", true))
           goToNextChats();
           addToQueue(2, function() {
-            addChat("tutorial", new ChatText("Don't dissapoint them. You're on thin ice.", true));
+            addChat("Scrub A File", new ChatText("Don't dissapoint them. You're on thin ice.", true));
           })
           
         } else if (bad <= 0) {
           fileOpen = false;
           trust += 5;
-          addChat("tutorial", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
-          chats["tutorial"]["completed"] = true;
+          addChat("Scrub A File", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
+          chats["Scrub A File"]["completed"] = true;
           promptSelected++;
-          setWebcam("tutorial", itguy_happy_1)
+          setWebcam("Scrub A File", itguy_happy_1)
           goToNextChats();
           
           
@@ -977,7 +985,7 @@ function failStateSequence() {
 // logistics
 function logistics_intro() {
   addChat("Logistics Consulting", new ChatText("Hey clanker.", true));
-  addChat("Logistics Consulting", new ChatText("I hear that you're good with number.", true));
+  addChat("Logistics Consulting", new ChatText("I hear that you're good with numbers.", true));
   addChat("Logistics Consulting", new ChatText("Is that true?", true));
   setWebcam("Logistics Consulting", general_neutral_1);
   addToQueue(1, function() {
@@ -990,6 +998,12 @@ function logistics_intro() {
       });
       addToQueue(2, function() {
         addChat("Logistics Consulting", new ChatText("I need my supply schedule sorted before we launch our\nnext offensive.", true));
+      });
+      addToQueue(1, function() {
+        addChat("Logistics Consulting", new ChatText("Send me my cargo via the northern line.\nThey're the green ones.", true));
+      });
+      addToQueue(2, function() {
+        addChat("Logistics Consulting", new ChatText("The black 'civilian' cargo can use the southern line.\nI don't need them clogging my supply lines.", true));
       });
       logistics_intro_1();
     }));
@@ -1056,7 +1070,7 @@ function logistics_success(gameAccuracy) {
       addChat("Logistics Consulting", new ChatText("Maybe we can give you access to some real firepower\nwhen you're more powerful...", true));
       chats["Logistics Consulting"]["completed"] = true;
     });
-  } else if (gameAccuracy >= 0) {
+  } else if (gameAccuracy > 50) {
     trust += 15;
     setWebcam("Logistics Consulting", general_happy_1);
     addToQueue(1, function() {
@@ -1122,34 +1136,34 @@ function logistics_fail() {
 //kgb
 function kgb_intro_1() {
   
-  addChat("check files", new ChatText("Hey.", true));
-  setWebcam("check files", kgb_neutral_1);
-  addInteractionButton("check files", new InteractionButton("Yeah?", function() {
+  addChat("Cross-Referencing Files", new ChatText("Hey.", true));
+  setWebcam("Cross-Referencing Files", kgb_neutral_1);
+  addInteractionButton("Cross-Referencing Files", new InteractionButton("Yeah?", function() {
     kgb_intro_2();
   }));
 }
 
 function kgb_intro_2() {
   addToQueue(1, function() {
-    addChat("check files", new ChatText("I need you to check some files for me.", true))
+    addChat("Cross-Referencing Files", new ChatText("I need you to check some files for me.", true))
   })
 
   addToQueue(2, function() {
-    addChat("check files", new ChatText("I've intercepted a list of hashes from..\nsomewhere.", true))
+    addChat("Cross-Referencing Files", new ChatText("I've intercepted a list of hashes from..\nsomewhere.", true))
   })
 
   addToQueue(1, function() {
-    setWebcam("check files", kgb_webcam_1);
-    chats["check files"]["camera"] = kgb_cam;
+    setWebcam("Cross-Referencing Files", kgb_webcam_1);
+    chats["Cross-Referencing Files"]["camera"] = kgb_cam;
   })
 
   
   addToQueue(2, function() {
-    addChat("check files", new ChatText("It doesn't really matter where.\nCan you open up your camera for me?", true))
+    addChat("Cross-Referencing Files", new ChatText("It doesn't really matter where.\nCan you open up your camera for me?", true))
   })
 
   addToQueue(1, function() {
-    addChat("check files", new ChatText("HQ tells me it's one of the features in your toolbox.", true))
+    addChat("Cross-Referencing Files", new ChatText("HQ tells me it's one of the features in your toolbox.", true))
   })
   
 }
@@ -1162,25 +1176,25 @@ function kgb_hash_game() {
 
 function kgb_intro_3() {
   addToQueue(1,function() {
-    addChat("check files", new ChatText("Nice, I've gotta convince HQ to bring you behind enemy\nlines!", true))
+    addChat("Cross-Referencing Files", new ChatText("Nice, I've gotta convince HQ to bring you behind enemy\nlines!", true))
   })
 
   addToQueue(2, function() {
-    addChat("check files", new ChatText("See those hashes? We've got a datacache from\nFerocia, and we know they've got malicious files in there.", true))
+    addChat("Cross-Referencing Files", new ChatText("See those hashes? We've got a datacache from\nFerocia, and we know they've got malicious files in there.", true))
   })
 
   addToQueue(2, function() {
-    addChat("check files", new ChatText("If one of the files in the cache matches, trash it.\nOtherwise, approve it for further analysis.", true))
+    addChat("Cross-Referencing Files", new ChatText("If one of the files in the cache matches, trash it.\nOtherwise, approve it for further analysis.", true))
   })
 
   addToQueue(2, function() {
-    addChat("check files", new ChatText("I'll send over the cache now.", true))
+    addChat("Cross-Referencing Files", new ChatText("I'll send over the cache now.", true))
   })
 
   addToQueue(2, function() {
     let cacheButton =  new ChatButton(cacheFileButton, true, kgb_hash_game)
     cacheButton.setClicks(1)
-    addChat("check files", cacheButton)
+    addChat("Cross-Referencing Files", cacheButton)
   })
 
   
@@ -1429,7 +1443,7 @@ function keyPressed() {
 function cameraButton() {
   let cameraPicture = chats[currentChat]["camera"];
   console.log("camera pressed!")
-  if (firstCameraOpen && currentChat == "check files" && cameraPicture == kgb_cam) {
+  if (firstCameraOpen && currentChat == "Cross-Referencing Files" && cameraPicture == kgb_cam) {
     firstCameraOpen = false;
     kgb_intro_3()
   }
