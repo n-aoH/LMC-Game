@@ -1016,7 +1016,7 @@ function logistics_news_event() {
 }
 function logistics_success(gameAccuracy) {
   fileOpen = false;
-  if (gameAccuracy <= 50) {
+  if (false) {
     setWebcam("Logistics Consulting", general_neutral_1);
     addToQueue(1, function() {
       addChat("Logistics Consulting", new ChatText("I thought you were supposed to be good at numbers?", true));
@@ -1028,7 +1028,7 @@ function logistics_success(gameAccuracy) {
       addChat("Logistics Consulting", new ChatText("But, if you were one of my men I would've had you whipped\n at the very least!", true));
       chats["Logistics Consulting"]["completed"] = true;
     });
-  } else if (gameAccuracy > 50 && gameAccuracy < 90) {
+  } else if (false) {
     trust += 10 * (gameAccuracy / 100);
     setWebcam("Logistics Consulting", general_happy_1);
     addToQueue(1, function() {
@@ -1038,7 +1038,7 @@ function logistics_success(gameAccuracy) {
       addChat("Logistics Consulting", new ChatText("Maybe we can give you access to some real firepower\nwhen you're more powerful...", true));
       chats["Logistics Consulting"]["completed"] = true;
     });
-  } else if (gameAccuracy >= 90) {
+  } else if (gameAccuracy >= 0) {
     trust += 15;
     setWebcam("Logistics Consulting", general_happy_1);
     addToQueue(1, function() {
