@@ -654,7 +654,6 @@ function drawFiles() {
         cargo_schedule_head.setVisible(true);
         cargo_schedule_head.draw();
         let closeButton = new InteractionButton("", function() {
-          //console.log("Closed!");
           fileOpen = false;
         });
         closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
@@ -876,12 +875,10 @@ function drawFiles() {
           addToQueue(2, function() {
             addChat("Scrub A File", new ChatText("It looks like you've got a new chat in your sidebar.", true))
           })
-
           addToQueue(1, function() {
             addChat("Scrub A File", new ChatText("We've got people lining up to chat!", true))
           })
-          kgb_intro_1();
-          
+          kgb_intro_1();         
         }
         if (fails <= 0) {
           fileOpen = false;
@@ -893,7 +890,6 @@ function drawFiles() {
           addToQueue(2, function() {
             addChat("Scrub A File", new ChatText("Don't dissapoint them. You're on thin ice.", true));
           })
-          
         } else if (bad <= 0) {
           fileOpen = false;
           trust += 5;
@@ -902,15 +898,10 @@ function drawFiles() {
           promptSelected++;
           setWebcam("Scrub A File", itguy_happy_1)
           goToNextChats();
-          
-          
-          
         }
       break;
       }
     }
-
-
   }
 }
 function openCargoSort() {
@@ -1455,13 +1446,11 @@ function cameraButton() {
 
 function drawCamera() {
   if (cameraOpen) {
-    imageMode(CENTER)
+    imageMode(CENTER);
     let cameraPicture = chats[currentChat]["camera"];
-    let ypos = 400
-    image(cameraPicture, width/2, height/2)
-
+    let ypos = 400;
+    image(cameraPicture, width/2, height/2);
     if (cameraPicture == kgb_cam) {
-      
       textSize(50);
       textAlign(CENTER);
       fill(0);
@@ -1476,13 +1465,20 @@ function drawCamera() {
 
 function newsButton() {
   newsOpen = !newsOpen;
-  console.log("news pressed!")
+  console.log("news pressed!");
 }
 
 function drawNews() {
   if (newsOpen) {
     let newsPicture = chats[currentChat]["news"];
-    image(newsPicture, width/2, height/2)
+    image(newsPicture, width/2, height/2);
+    let closeButton = new InteractionButton("", function() {
+      newsOpen = !newsOpen;
+    });
+    closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+    closeButton.setPosition(1373, 63);
+    closeButton.setRespectFileOpen(false);
+    closeButton.draw();
   }
 
 }
@@ -1494,11 +1490,20 @@ function helpButton() {
   }
   if (nukeWindowOpen) {
     nuclearTriadWindow.setVisible(true);
-    nuclearTriadWindow.tweenTo(width / 2,height/2)
+    nuclearTriadWindow.tweenTo(width / 2, height / 2);
+    //
+    let closeButton = new InteractionButton("", function() {
+      fileOpen = false;
+    });
+    closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+    closeButton.setPosition(1920, 63);
+    closeButton.setRespectFileOpen(false);
+    closeButton.tweenTo(1373, 63);
+    //
     fileOpen = true;
     fileSelected = "";
   } else {
-    nuclearTriadWindow.tweenTo(width + 500,height / 2)
+    nuclearTriadWindow.tweenTo(width + 500,height / 2);
     fileOpen = false;
     fileSelected = "";
     //nuclearTriadWindow.setVisible(false)
@@ -1508,9 +1513,9 @@ function helpButton() {
 }
 
 function triadPressed(cnt) {
-  triadButtons[cnt] = !triadButtons[cnt]
-  console.log("pressed")
-  console.log(cnt)
+  triadButtons[cnt] = !triadButtons[cnt];
+  console.log("pressed");
+  console.log(cnt);
 }
 
 function drawHelpTab() {
