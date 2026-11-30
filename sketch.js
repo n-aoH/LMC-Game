@@ -755,6 +755,7 @@ function drawFiles() {
 
           addToQueue(2, function() {
             addChat("check files", new ChatText("Whatever, I'll talk with you later.", true));
+            logistics_intro();
           })
           }
 
@@ -769,6 +770,7 @@ function drawFiles() {
             } );
             addToQueue(2, function() {
               addChat("check files", new ChatText("whatever.", true))
+              logistics_intro();
             })
           }
           
@@ -865,7 +867,7 @@ function drawFiles() {
             addChat("tutorial", new ChatText("We've got people lining up to chat!", true))
           })
           kgb_intro_1();
-          logistics_intro();
+          
         }
         if (fails <= 0) {
           fileOpen = false;
