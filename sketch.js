@@ -213,9 +213,12 @@ async function setup() {
   fileButton.setPosition(707, 350);
   fileButton.setName("fileButton");
   mainInteractionPictures.push(fileButton);
+  fileButtonHover = await loadImage("guis/fileButtonHover.png");
 
   cargoScheduleFileButton = await loadImage("guis/cargoScheduleFileButton.png");
+  cargoScheduleFileButtonHover = await loadImage("guis/cargoScheduleFileButtonHover.png");
   cacheFileButton = await loadImage("guis/cacheFileButton.png");
+  cacheFileButtonHover = await loadImage("guis/cacheFileButtonHover.png");
 
   interactionButton = await loadImage("guis/unselectedBox.png");
   interactionButtonSelected = await loadImage("guis/selectedBox.png");
@@ -345,6 +348,7 @@ async function setUpChats() {
   addToQueue(1, function() {
     let btn = new ChatButton(fileButton.pic, true, clickTest);
     btn.setClicks(1);
+    btn.setImage(fileButton.pic, fileButtonHover);
     addChat("Scrub A File", btn);
   });
 }
@@ -546,6 +550,7 @@ class ChatImage {
 class ChatButton {
   constructor(picture, left, onClick) {
     this.picture = picture;
+    this.hoverPic = picture;
     this.left = left;
     this.y = picture.height;
     this.x = picture.width;
@@ -562,6 +567,14 @@ class ChatButton {
     this.clicks = clicks
   }
 
+  setImage(image, hover) {
+    this.picture = image;
+    this.hoverPic = hover;
+    if (hover === undefined) {
+      this.hoverPic = image;
+    }
+  }
+
   draw(chatX, chatY) {
     let canClick = this.clicks < 0 || this.clicks > 0
     imageMode(CORNER);
@@ -569,7 +582,7 @@ class ChatButton {
     if ((!this.respectFileOpen || !fileOpen) && canClick && stage != -1 &&
       mouseX > chatX && mouseX < chatX + this.x
       && mouseY > chatY && mouseY < chatY + this.y) {
-        
+      image(this.hoverPic, chatX, chatY);
       // rect(settingsX, settingsY, 250, 60);
       if (mouseClick) {
         // file opens
@@ -1004,6 +1017,7 @@ function logistics_intro() {
 function logistics_intro_1() {
   addToQueue(1, function() {
     let btn = new ChatButton(cargoScheduleFileButton, true, openCargoSort);
+    btn.setImage(cargoScheduleFileButton, cargoScheduleFileButtonHover);
     addChat("Logistics Consulting", btn);
   });
 }
@@ -1186,7 +1200,8 @@ function kgb_intro_3() {
   addToQueue(2, function() {
     let cacheButton =  new ChatButton(cacheFileButton, true, kgb_hash_game)
     cacheButton.setClicks(1)
-    addChat("Cross-Referencing Files", cacheButton)
+    cacheButton.setImage(cacheFileButton, cacheFileButtonHover);
+    addChat("Cross-Referencing Files", cacheButton);
   })
 
   
@@ -1335,15 +1350,14 @@ class InteractionButton {
     if (hover === undefined) {
       this.hoverPic = image;
     }
-    this.dim = [image.width, image.height]
+    this.dim = [image.width, image.height];
   }
 
   draw() {
-
     let hover = this.getHover();
     imageMode(CENTER);
-    textAlign(CENTER,CENTER)
-    textSize(25)
+    textAlign(CENTER,CENTER);
+    textSize(25);
     fill(173);
     if (this.pic == interactionButton) { // interction element
       if (fileOpen) {
