@@ -704,8 +704,8 @@ function drawFiles() {
               if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "blackCargo")) {
                 accuracy--;
               }
-              let angle = (timeStart - frameCount) * (timeStart - frameCount) * -0.00045;
-              rotate(angle);
+              let angle = radians((timeStart - frameCount) * (timeStart - frameCount) * -0.001);
+              cargoCarts[cart].setRotation(angle);
               cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 14, cargoCarts[cart].getY() - 2);
               break;
             }
@@ -717,8 +717,8 @@ function drawFiles() {
               if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "greenCargo")) {
                 accuracy--;
               }
-              let angle = (timeStart - frameCount) * (timeStart - frameCount) * 0.0001;
-              rotate(angle);
+              let angle = radians((timeStart - frameCount) * (timeStart - frameCount) * 0.001);
+              cargoCarts[cart].setRotation(angle);
               cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 20, cargoCarts[cart].getY() + 2);
               break;
             }
@@ -731,11 +731,10 @@ function drawFiles() {
           cargoCarts[cart].setPosition(0, 548);
         }
         cargoCarts[cart].draw();
-        resetMatrix();
         fill(200);
         textSize(30);
         textAlign(LEFT);
-        text("Send the carts in the right direction!\nAccuracy: " + ((accuracy / 300) * 100).toFixed(2) + "%\nCargo Left: " + cargoLeft, 200, 150);
+        text("Use your arrow keys to send the carts in the right direction!\nAccuracy: " + ((accuracy / 300) * 100).toFixed(2) + "%\nCargo Left: " + cargoLeft, 110, 170);
         if (chats["Logistics Consulting"]["news"] != newsWindowTrainAttacked && cargoLeft == 10) {
           northArrow.setVisible(false);
           southArrow.setVisible(false);
