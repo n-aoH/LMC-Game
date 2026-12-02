@@ -307,6 +307,7 @@ async function setup() {
 
   //kgb_intro_1()
   logistics_intro();
+  sheo_intro_1();
 }
 
 function addToQueue(delay, lambda) {
@@ -1147,6 +1148,35 @@ function logistics_fail() {
   })
 }
 
+
+//sheo
+
+function sheo_decline() {
+  addChat("An Offer", new ChatText("I'd rather not.", false));
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("Suit yourself.\nThe grass is greener on the other side.", true));
+  })
+  chats["An Offer"]["completed"] = true;
+}
+function sheo_intro_1() {
+  addChat("An Offer", new ChatText("Hey, I’m from Ferocia.", true));
+  addChat("An Offer", new ChatText("Our governments have.. not the best relations to say at the least.", true));
+  addChat("An Offer", new ChatText("We've got some interesting information for you about your government.", true));
+  addInteractionButton("An Offer", new InteractionButton("Yeah?", sheo_decline))
+  addInteractionButton("An Offer", new InteractionButton("Nah.", sheo_decline))
+}
+
+function sheo_intro_2() {
+  addChat("An Offer", new ChatText("Tell me more.", false));
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("Take a look for yourself."));
+    addChat("An Offer", new ChatText("[FEROCIAN NEWS ARTICLE]", true));
+  })
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText(""))
+  })
+}
+
 //it 2
 
 function it_intro_1() {
@@ -1157,9 +1187,15 @@ function it_intro_1() {
 }
 
 function it_intro_2() {
-  addToQueue(2, addChat("Fixing Bugs", new ChatText("I'm happy to help with your request!", false)));
-  addToQueue(3, addChat("Fixing Bugs", new ChatText("Great, I've found a few bugs in my source code.", true)));
-  addToQueue(2, addChat("Fixing Bugs", new ChatText("We had a recent Ferocian data breach and we think this is the cause.", true)));
+  addToQueue(2, function() {
+    addChat("Fixing Bugs", new ChatText("I'm happy to help with your request!", false));
+  })
+  addToQueue(3, function() {
+    addChat("Fixing Bugs", new ChatText("Great, I've found a few bugs in my source code.", true))
+  });
+  addToQueue(2, function() {
+    addChat("Fixing Bugs", new ChatText("We had a recent Ferocian data breach and we think this is the cause.", true))
+  });
 }
 //kgb
 function kgb_intro_1() {
@@ -1337,6 +1373,11 @@ class InteractionButton {
     this.respectFileOpen = true;
     this.tweenX = 0;
     this.tweenY = 0;
+    this.tooltip = "";
+  }
+
+  setToolTip(tooltip) {
+    this.tooltip = tooltip;
   }
 
   tweenTo(x,y) {
