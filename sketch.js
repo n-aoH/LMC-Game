@@ -306,7 +306,7 @@ async function setup() {
   setUpChats()
 
   //kgb_intro_1()
-  //logistics_intro();
+  logistics_intro();
 }
 
 function addToQueue(delay, lambda) {
@@ -654,6 +654,7 @@ let switchCart = true;
 let cartSent = false;
 let accuracy = 300;
 let cargoLeft = 15;
+let timeStart = 0;
 function drawFiles() {
   if (fileOpen) {
     let bad = 3
@@ -692,7 +693,8 @@ function drawFiles() {
           // cargoCarts[cart].tweenPos(1);
           cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 10, 548);
           cartSent = false;
-        } else if (cargoCarts[cart].getY() >= 0 && cargoCarts[cart].getY() <= height) {
+          timeStart = frameCount;
+        } else if (cargoCarts[cart].getY() >= 0 && cargoCarts[cart].getY() <= height && cargoCarts[cart].getX() <= 1920) {
           switch(destination) {
             case "up" : {
               cartSent = true;
@@ -702,7 +704,9 @@ function drawFiles() {
               if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "blackCargo")) {
                 accuracy--;
               }
-              cargoCarts[cart].setPosition(cargoCarts[cart].getX(), cargoCarts[cart].getY() - 10);
+              let angle = (timeStart - frameCount) * (timeStart - frameCount) * -0.00045;
+              rotate(angle);
+              cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 14, cargoCarts[cart].getY() - 2);
               break;
             }
             case "down" : {
@@ -713,7 +717,9 @@ function drawFiles() {
               if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "greenCargo")) {
                 accuracy--;
               }
-              cargoCarts[cart].setPosition(cargoCarts[cart].getX(), cargoCarts[cart].getY() + 10);
+              let angle = (timeStart - frameCount) * (timeStart - frameCount) * 0.0001;
+              rotate(angle);
+              cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 20, cargoCarts[cart].getY() + 2);
               break;
             }
           }
@@ -724,11 +730,12 @@ function drawFiles() {
           cargoCarts[cart].setVisible(false);
           cargoCarts[cart].setPosition(0, 548);
         }
+        cargoCarts[cart].draw();
+        resetMatrix();
         fill(200);
         textSize(30);
         textAlign(LEFT);
         text("Send the carts in the right direction!\nAccuracy: " + ((accuracy / 300) * 100).toFixed(2) + "%\nCargo Left: " + cargoLeft, 200, 150);
-        cargoCarts[cart].draw();
         if (chats["Logistics Consulting"]["news"] != newsWindowTrainAttacked && cargoLeft == 10) {
           northArrow.setVisible(false);
           southArrow.setVisible(false);
@@ -1600,7 +1607,7 @@ function draw() {
     drawTrust();
     //chatBox.setVisible(chats[currentChat]["interactions"].length != 0)
     drawImageArray(mainInteractionPictures);
-    drawHelpTab()
+    drawHelpTab();
 
     let interactions = chats[currentChat]["interactions"];
     for (let i = 0; i < interactions.length; i++) {
