@@ -1146,6 +1146,21 @@ function logistics_fail() {
     
   })
 }
+
+//it 2
+
+function it_intro_1() {
+  addChat("Fixing Bugs", new ChatText("Hey, it's me again. I need your help.", true));
+  setWebcam("Fixing Bugs", itguy_neutral_1);
+  addInteractionButton("Fixing Bugs", new InteractionButton("Happy to help!", it_intro_2))
+
+}
+
+function it_intro_2() {
+  addToQueue(2, addChat("Fixing Bugs", new ChatText("I'm happy to help with your request!", false)));
+  addToQueue(3, addChat("Fixing Bugs", new ChatText("Great, I've found a few bugs in my source code.", true)));
+  addToQueue(2, addChat("Fixing Bugs", new ChatText("We had a recent Ferocian data breach and we think this is the cause.", true)));
+}
 //kgb
 function kgb_intro_1() {
   addChat("Cross-Referencing Files", new ChatText("Hey.", true));
@@ -1226,8 +1241,12 @@ class Picture {
     this.tweenY = 0;
     this.text = "";
     this.visible = true;
+    this.rotation = 0;
   }
 
+  setRotation(angle) {
+    this.rotation = angle;
+  }
   getPosition() {
     return [this.x, this.y]
   }
@@ -1279,7 +1298,18 @@ class Picture {
 
   draw() {
     if (this.visible) {
-      image(this.pic, this.x, this.y);
+      if (this.rotation != 0) {
+        push();
+      translate(this.x, this.y)
+      rotate(this.rotation)
+      image(this.pic, 0, 0);
+      pop();
+      rotate(0)
+
+      } else {
+        image(this.pic, this.x, this.y);
+      }
+      
     } else {
       //console.log(this.name);
     }
