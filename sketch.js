@@ -1441,7 +1441,6 @@ class InteractionButton {
         return;
       }
       if (hover) {
-
         image(interactionButtonSelected, this.x, this.y);
         if (mouseClick) {
           chats[currentChat]["interactions"] = [];
@@ -1453,6 +1452,19 @@ class InteractionButton {
     } else { //regular reusable button
       fill(this.textColor);
       if (hover) {
+        fill(20)
+        rectMode(CORNER)
+        let bounds = font.textBounds(this.tooltip, 0, 0, 25)
+        let mx = mouseX + 30;
+        let my = mouseY + 10;
+        rect(mx-10,my-10, bounds.w+20, bounds.h+20)
+        fill(255)
+        console.log(font.textBounds(this.tooltip, 0, 0, 25))
+        rectMode(CENTER)
+        textAlign(LEFT, TOP);
+        text(this.tooltip, mx, my)
+
+        textAlign(CENTER);
         fill(this.altTextColor);
         image(this.hoverPic, this.x, this.y);
       } else {
@@ -1752,6 +1764,7 @@ function draw() {
     let toolButton = new InteractionButton("",console.log)
     toolButton.setRespectFileOpen(false);
     let toolX = 1515
+    toolButton.setToolTip("button")
     for (let i = 0; i < 4; i++) {
       toolButton.setImage(buttons[i][0], buttons[i][1]);
       toolButton.setOnClick(buttons[i][2]);
