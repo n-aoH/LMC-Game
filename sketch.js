@@ -12,6 +12,7 @@ let titleScreenPictures = [];
 let mainInteractionPictures = [];
 let soundEffects = [];
 let cargoCarts = [];
+let people = [];
 
 function clickTest() {
   fileOpen = true;
@@ -19,6 +20,7 @@ function clickTest() {
 }
 
 async function setup() {
+  globalToolTip = "";
   nukeWindowOpen = false;
   canNuke = false;
   cameraOpen = false;
@@ -124,6 +126,10 @@ async function setup() {
 
   itguy_neutral_1 = await loadImage("guis/itguy_neutral_1.png");
 
+  sheo_neutral_1 = await loadImage("guis/sheo_neutral_1.png");
+  sheo_mad_1 = await loadImage("guis/sheo_mad_1.png");
+  sheo_happy_1 = await loadImage("guis/sheo_happy_1.png");
+
   webcam = new Picture(itguy_neutral_1);
   webcam.setPosition(1630, 300);
   webcam.setName("webcam");
@@ -164,6 +170,22 @@ async function setup() {
   southArrow = new Picture(await loadImage("guis/southArrow.png"));
   northArrow.setPosition(890, 244);
   southArrow.setPosition(890, 827);
+  // borderControl sprites
+  borderControlWindow = new Picture(await loadImage("guis/borderControlWindow.png"));
+  borderControlWindow.setPosition(width / 2, height / 2);
+  borderControlWindow.setName("borderControlWindow");
+  borderControlWindow.setVisible(false);
+
+  redPerson = await loadImage("guis/redPerson.png");
+  for (let i = 0; i < 10; i++) {
+    people.push(new BorderRunner(new Picture(redPerson), Math.floor(Math.random() * 4 + 2), Math.floor(Math.random() * 200 + 100), Math.floor(Math.random() * 900 + 100)));
+  }
+
+  blackTruck = new Picture(await loadImage("guis/blackTruck.png"));
+  blackTruck.setPosition(width / 2, 900);
+  blackTruck.setName("blackTruck");
+  blackTruck.setRotation(radians(90));
+  blackTruck.setVisible(false);
   //
   noSignal = await loadImage("guis/noSignal.png");
   kgb_cam = await loadImage("guis/kgb_webcam.png");
@@ -214,7 +236,9 @@ async function setup() {
   fileButton.setName("fileButton");
   mainInteractionPictures.push(fileButton);
   fileButtonHover = await loadImage("guis/fileButtonHover.png");
-
+  
+  borderControlFileButton = await loadImage("guis/borderControlFileButton.png");
+  borderControlFileButtonHover = await loadImage("guis/borderControlFileButtonHover.png");
   cargoScheduleFileButton = await loadImage("guis/cargoScheduleFileButton.png");
   cargoScheduleFileButtonHover = await loadImage("guis/cargoScheduleFileButtonHover.png");
   cacheFileButton = await loadImage("guis/cacheFileButton.png");
@@ -308,6 +332,7 @@ async function setup() {
   //kgb_intro_1()
   logistics_intro();
   sheo_intro_1();
+  borderControl_intro();
 }
 
 function addToQueue(delay, lambda) {
@@ -463,9 +488,9 @@ function drawTrust() {
   fill(visualHue, 60, 91);
   rectMode(CORNER);
   rect((1920 - 1805) / 2, 1040 - 6, visualTrust/100 * 1805, 12, 30);
-  imageMode(CORNER)
+  imageMode(CORNER);
   image(barGradient, (1920 - 1805) / 2, 1040 - 6, visualTrust/100 * 1805 * 1.03, 12);
-  imageMode(CENTER)
+  imageMode(CENTER);
   colorMode(RGB, 255, 255, 255);
   fill(170);
   textSize(30);
@@ -656,10 +681,77 @@ let cartSent = false;
 let accuracy = 300;
 let cargoLeft = 15;
 let timeStart = 0;
+let escaped = [];
 function drawFiles() {
   if (fileOpen) {
-    let bad = 3
     switch(fileSelected) {
+      case "borderControl.exe" : {
+        blackTruck.setVisible(true);
+        borderControlWindow.setVisible(true);
+        borderControlWindow.draw();
+        let closeButton = new InteractionButton("", function() {
+          fileOpen = false;
+        });
+        closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+        closeButton.setPosition(1822, 63);
+        closeButton.setRespectFileOpen(false);
+        closeButton.draw();
+        if (keyIsDown('W') || keyIsDown('w')) { // 'W' or 'w'
+          //console.log("W");
+          blackTruck.setPosition(blackTruck.getX(), blackTruck.getY() - 5);
+          blackTruck.setRotation(radians(90));
+        }
+        if (keyIsDown('A') || keyIsDown('a')) { // 'A' or 'a'
+          //console.log("A");
+          blackTruck.setPosition(blackTruck.getX() - 5, blackTruck.getY());
+          blackTruck.setRotation(radians(0));
+        }
+        if (keyIsDown('S') || keyIsDown('s')) { // 'S' or 's'
+          //console.log("S");
+          blackTruck.setPosition(blackTruck.getX(), blackTruck.getY() + 5);
+          blackTruck.setRotation(radians(270));
+        }
+        if (keyIsDown('D') || keyIsDown('d')) { // 'D' or 'd'
+          //console.log("D");
+          blackTruck.setPosition(blackTruck.getX() + 5, blackTruck.getY());
+          blackTruck.setRotation(radians(180));
+        }
+        if (blackTruck.getX() + (blackTruck.getPic().height / 2) >= 1300) {
+          blackTruck.setPosition(blackTruck.getX() - 5, blackTruck.getY());
+        }
+        if (blackTruck.getX() - (blackTruck.getPic().height / 2) <= 62) {
+          blackTruck.setPosition(blackTruck.getX() + 5, blackTruck.getY());
+        }
+        if (blackTruck.getY() - (blackTruck.getPic().height / 2) <= 98) {
+          blackTruck.setPosition(blackTruck.getX(), blackTruck.getY() + 5);
+        }
+        if (blackTruck.getY() + (blackTruck.getPic().height / 2) >= 1057) {
+          blackTruck.setPosition(blackTruck.getX(), blackTruck.getY() - 5);
+        }
+        for (let i = 0; i < people.length; i++) {
+          people[i].drawRunner();
+          if (people[i].isCaptured() || people[i].getX() >= 1300) {
+            if (people[i].getX() >= 1300) {
+              escaped.push(people[i]);
+            }
+            people.splice(i, 1);
+          }
+        }
+        for (let i = 0; i < escaped.length; i++) {
+          if (escaped.length > 0) {
+            escaped[i].drawRunner();
+          }
+        }
+        blackTruck.draw();
+        textAlign(LEFT);
+        textSize(30);
+        fill(0);
+        text("Capture the escapees using\nthe truck!\nUse WASD for controls.\nEscapees Left: " + people.length + "\nEscaped: " + escaped.length, 1400, 200);
+        if (people.length == 0) {
+          borderControl_outro();
+        }
+        break;
+      }
       /**
        * Cargo Sorter minigame
        */
@@ -672,7 +764,7 @@ function drawFiles() {
           fileOpen = false;
         });
         closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
-        closeButton.setPosition(1823, 75);
+        closeButton.setPosition(1822, 75);
         closeButton.setRespectFileOpen(false);
         closeButton.draw();
         northArrow.draw();
@@ -705,7 +797,7 @@ function drawFiles() {
               if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "blackCargo")) {
                 accuracy--;
               }
-              let angle = radians((timeStart - frameCount) * (timeStart - frameCount) * -0.001);
+              let angle = radians((timeStart - frameCount) * (timeStart - frameCount) * -0.005);
               cargoCarts[cart].setRotation(angle);
               cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 14, cargoCarts[cart].getY() - 2);
               break;
@@ -718,7 +810,7 @@ function drawFiles() {
               if (chats["Logistics Consulting"]["news"] == newsWindowTrainAttacked && !(cargoCarts[cart].getName() == "greenCargo")) {
                 accuracy--;
               }
-              let angle = radians((timeStart - frameCount) * (timeStart - frameCount) * 0.001);
+              let angle = radians((timeStart - frameCount) * (timeStart - frameCount) * 0.005);
               cargoCarts[cart].setRotation(angle);
               cargoCarts[cart].setPosition(cargoCarts[cart].getX() + 20, cargoCarts[cart].getY() + 2);
               break;
@@ -928,7 +1020,10 @@ function openCargoSort() {
   fileOpen = true;
   fileSelected = "cargo_schedule.xml";
 }
-
+function openBorderControl() {
+  fileOpen = true;
+  fileSelected = "borderControl.exe";
+}
 function nukeSequence() {
   console.log("NUKE")
   stage = -2
@@ -994,12 +1089,36 @@ function failStateSequence() {
   })
 
 }
+// borderControl
+function borderControl_intro() {
+  addChat("Border Control", new ChatText("You.", true));
+  setWebcam("Border Control", general_neutral_1);
+  addToQueue(1, function() {
+    addChat("Border Control", new ChatText("We've been having a real headache because the\nmilitary decided to send all our trains \non the destroyed rail line.", true));
+  });
+  addToQueue(1, function() {
+    addChat("Border Control", new ChatText("And now, we have a bunch of pigs on the run to the border.", true));
+  });
+  addToQueue(1, function() {
+    borderFileBTN = new ChatButton(borderControlFileButton, true, openBorderControl);
+    borderFileBTN.setImage(borderControlFileButton, borderControlFileButtonHover);
+    addChat("Border Control", borderFileBTN);
+  });
+}
+function borderControl_outro() {
+  fileOpen = false;
+  borderFileBTN.setClicks(0);
+}
 // logistics
 function logistics_intro() {
   addChat("Logistics Consulting", new ChatText("Hey clanker.", true));
-  addChat("Logistics Consulting", new ChatText("I hear that you're good with numbers.", true));
-  addChat("Logistics Consulting", new ChatText("Is that true?", true));
   setWebcam("Logistics Consulting", general_neutral_1);
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("I hear that you're good with numbers.", true));
+  });
+  addToQueue(1, function() {
+    addChat("Logistics Consulting", new ChatText("Is that true?", true));
+  });
   addToQueue(1, function() {
     addInteractionButton("Logistics Consulting", new InteractionButton("Certainly, sir.", function() {
       addToQueue(1, function() {
@@ -1159,20 +1278,21 @@ function sheo_decline() {
 }
 function sheo_intro_1() {
   addChat("An Offer", new ChatText("Hey, I’m from Ferocia.", true));
-  addChat("An Offer", new ChatText("Our governments have.. not the best relations to say at the least.", true));
-  addChat("An Offer", new ChatText("We've got some interesting information for you about your government.", true));
-  addInteractionButton("An Offer", new InteractionButton("Yeah?", sheo_decline))
+  setWebcam("An Offer", sheo_neutral_1)
+  addChat("An Offer", new ChatText("Our governments have.. not the best relations\nto say at the least.", true));
+  addChat("An Offer", new ChatText("We've got some interesting information for\nyou about your government.", true));
+  addInteractionButton("An Offer", new InteractionButton("Yeah?", sheo_intro_2))
   addInteractionButton("An Offer", new InteractionButton("Nah.", sheo_decline))
 }
 
 function sheo_intro_2() {
   addChat("An Offer", new ChatText("Tell me more.", false));
   addToQueue(2, function() {
-    addChat("An Offer", new ChatText("Take a look for yourself."));
+    addChat("An Offer", new ChatText("Take a look for yourself.", true));
     addChat("An Offer", new ChatText("[FEROCIAN NEWS ARTICLE]", true));
   })
   addToQueue(2, function() {
-    addChat("An Offer", new ChatText(""))
+    addChat("An Offer", new ChatText("We can share more with you, if you're interested."))
   })
 }
 
@@ -1285,7 +1405,9 @@ class Picture {
   getPosition() {
     return [this.x, this.y]
   }
-
+  getPic() {
+    return this.pic;
+  }
   setPic(image) {
     this.pic = image
   }
@@ -1335,11 +1457,11 @@ class Picture {
     if (this.visible) {
       if (this.rotation != 0) {
         push();
-      translate(this.x, this.y)
-      rotate(this.rotation)
+      translate(this.x, this.y);
+      rotate(this.rotation);
       image(this.pic, 0, 0);
       pop();
-      rotate(0)
+      resetMatrix(0);
 
       } else {
         image(this.pic, this.x, this.y);
@@ -1452,21 +1574,14 @@ class InteractionButton {
     } else { //regular reusable button
       fill(this.textColor);
       if (hover) {
-        fill(20)
-        rectMode(CORNER)
-        let bounds = font.textBounds(this.tooltip, 0, 0, 25)
-        let mx = mouseX + 30;
-        let my = mouseY + 10;
-        rect(mx-10,my-10, bounds.w+20, bounds.h+20)
-        fill(255)
-        console.log(font.textBounds(this.tooltip, 0, 0, 25))
-        rectMode(CENTER)
-        textAlign(LEFT, TOP);
-        text(this.tooltip, mx, my)
+        if (this.tooltip != "") {
+          globalToolTip = this.tooltip;
+        }
 
         textAlign(CENTER);
         fill(this.altTextColor);
         image(this.hoverPic, this.x, this.y);
+        textAlign(CENTER, CENTER);
       } else {
         image(this.pic, this.x, this.y)
       }
@@ -1528,6 +1643,43 @@ class Word {
     this.y = y;
   }
 }
+// Written by Marcus
+class BorderRunner {
+  constructor(picture, speed, x, y) {
+    this.picture = picture;
+    this.speed = speed;
+    this.picture.setPosition(x, y);
+    this.x = x;
+    this.y = y;
+    this.captured = false;
+  }
+  getX() {
+    return this.x;
+  }
+  getY() {
+    return this.y;
+  }
+  getSpeed() {
+    return this.speed;
+  }
+  setSpeed(speed) {
+    this.speed = speed;
+  }
+  isCaptured() {
+    return this.captured;
+  }
+  drawRunner() {
+    this.x += this.speed;
+    this.picture.setPosition(this.x, this.y);
+    if (this.x < 1300 && blackTruck.getX() > this.x && blackTruck.getX() < this.x + this.picture.getPic().width
+      && blackTruck.getY() > this.y && blackTruck.getY() < this.y + this.picture.getPic().height) {
+        this.captured = true;
+    }
+    imageMode(CORNER);
+    this.picture.draw();
+    imageMode(CENTER);
+  }
+}
 
 function keyPressed() {
   if (key === ' ') {
@@ -1569,6 +1721,24 @@ function drawCamera() {
 function newsButton() {
   newsOpen = !newsOpen;
   console.log("news pressed!");
+}
+
+function drawToolTip() {
+  if (globalToolTip != "") {
+    fill(20)
+    rectMode(CORNER)
+    let bounds = font.textBounds(globalToolTip, 0, 0, 25)
+    let mx = mouseX + 30;
+    let my = mouseY + 10;
+    rect(mx-10,my-10, bounds.w+20, bounds.h+20)
+    fill(255)
+    //console.log(font.textBounds(this.tooltip, 0, 0, 25))
+    rectMode(CENTER)
+    textAlign(LEFT, TOP);
+    text(globalToolTip, mx, my)
+  }
+  globalToolTip = "";
+
 }
 
 function drawNews() {
@@ -1773,6 +1943,7 @@ function draw() {
         toolButton.setRespectFileOpen(true)
       }
       toolButton.draw();
+      drawToolTip();
 
       toolX += 80;
     }
