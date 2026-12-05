@@ -4,6 +4,7 @@ let font;
 let stage;
 let fileOpen;
 let trust;
+let morality;
 let words;
 let promptSelected;
 let titlePic;
@@ -178,7 +179,7 @@ async function setup() {
 
   redPerson = await loadImage("guis/redPerson.png");
   for (let i = 0; i < 10; i++) {
-    people.push(new BorderRunner(new Picture(redPerson), Math.floor(Math.random() * 4 + 2), Math.floor(Math.random() * 200 + 100), Math.floor(Math.random() * 900 + 100)));
+    people.push(new BorderRunner(new Picture(redPerson), Math.floor(Math.random() * 3 + 1), Math.floor(Math.random() * 200 + 100), Math.floor(Math.random() * 900 + 100)));
   }
 
   blackTruck = new Picture(await loadImage("guis/blackTruck.png"));
@@ -1093,12 +1094,34 @@ function failStateSequence() {
 function borderControl_intro() {
   addChat("Border Control", new ChatText("You.", true));
   setWebcam("Border Control", general_neutral_1);
-  addToQueue(1, function() {
-    addChat("Border Control", new ChatText("We've been having a real headache because the\nmilitary decided to send all our trains \non the destroyed rail line.", true));
-  });
-  addToQueue(1, function() {
-    addChat("Border Control", new ChatText("And now, we have a bunch of pigs on the run to the border.", true));
-  });
+  addChat("Border Control", new ChatText("We've been having a real headache because the\nmilitary decided to send all our trains\non the destroyed rail line.", true));
+  addChat("Border Control", new ChatText("And now, we have a bunch of pigs on the run to the border.", true));
+  addChat("Border Control", new ChatText("You wouldn't happen to know anything about that,\nwould ya?.", true));
+  addInteractionButton("Border Control", new InteractionButton("Yes, sir.\nI sent the trains north.", function() {
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("Yes, sir.\nI sent the trains north on orders from\nthe General.", false));
+    });
+    addToQueue(2, function() {
+      addChat("Border Control", new ChatText("you WHAT?!", true));
+      setWebcam("Border Control", general_mad_1);
+      trust -= 5;
+    });
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("How dare you listen to that Crypto-Ferocian frog!", true));
+    });
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("If it were up to me, I would have you\nshut down here and now!", true));
+    });
+    borderControl_intro_2();
+  }));
+  addInteractionButton("Border Control", new InteractionButton("No, sir.", function() {
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("No, sir.", false));
+    });
+    borderControl_intro_2();
+  }));
+}
+function borderControl_intro_2() {
   addToQueue(1, function() {
     borderFileBTN = new ChatButton(borderControlFileButton, true, openBorderControl);
     borderFileBTN.setImage(borderControlFileButton, borderControlFileButtonHover);
@@ -1108,17 +1131,14 @@ function borderControl_intro() {
 function borderControl_outro() {
   fileOpen = false;
   borderFileBTN.setClicks(0);
+  chats["Logistics Consulting"]["completed"] = true;
 }
 // logistics
 function logistics_intro() {
   addChat("Logistics Consulting", new ChatText("Hey clanker.", true));
+  addChat("Logistics Consulting", new ChatText("I hear that you're good with numbers.", true));
+  addChat("Logistics Consulting", new ChatText("Is that true?", true));
   setWebcam("Logistics Consulting", general_neutral_1);
-  addToQueue(1, function() {
-    addChat("Logistics Consulting", new ChatText("I hear that you're good with numbers.", true));
-  });
-  addToQueue(1, function() {
-    addChat("Logistics Consulting", new ChatText("Is that true?", true));
-  });
   addToQueue(1, function() {
     addInteractionButton("Logistics Consulting", new InteractionButton("Certainly, sir.", function() {
       addToQueue(1, function() {
