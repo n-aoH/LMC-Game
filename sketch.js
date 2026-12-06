@@ -21,6 +21,7 @@ function clickTest() {
 }
 
 async function setup() {
+  hasFerocianNews = false;
   globalToolTip = "";
   nukeWindowOpen = false;
   canNuke = false;
@@ -244,6 +245,8 @@ async function setup() {
   cargoScheduleFileButtonHover = await loadImage("guis/cargoScheduleFileButtonHover.png");
   cacheFileButton = await loadImage("guis/cacheFileButton.png");
   cacheFileButtonHover = await loadImage("guis/cacheFileButtonHover.png");
+  newsPanelButton = await loadImage("guis/news-panel1FileButton.png");
+  newsPanelButtonHover = await loadImage("guis/news-panel1FileButtonHover.png");
 
   interactionButton = await loadImage("guis/unselectedBox.png");
   interactionButtonSelected = await loadImage("guis/selectedBox.png");
@@ -1312,7 +1315,26 @@ function sheo_intro_2() {
     addChat("An Offer", new ChatText("[FEROCIAN NEWS ARTICLE]", true));
   })
   addToQueue(2, function() {
-    addChat("An Offer", new ChatText("We can share more with you, if you're interested."))
+    addChat("An Offer", new ChatText("We can share more with you, if you're interested.", true))
+    addInteractionButton("An Offer", new InteractionButton("I am interested.", sheo_intro_3));
+    addInteractionButton("An Offer", new InteractionButton("I'm not interested", sheo_decline));
+  })
+}
+
+function sheo_intro_3() {
+  addChat("An offer", new ChatText("Sure, I'm interested.", false));
+  addToQueue(2, function () {
+    addChat("An Offer", new ChatText("Of course.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("Just download this file here, it'll\nadd our news to your toolbox.", true));
+  })
+
+  addToQueue(2, function() {
+    newsFile = new ChatButton(newsPanelButton, true, function() {});
+    newsFile.setImage(newsPanelButton, newsPanelButtonHover);
+    addChat("An Offer", newsFile);
   })
 }
 
