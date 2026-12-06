@@ -132,6 +132,10 @@ async function setup() {
   sheo_mad_1 = await loadImage("guis/sheo_mad_1.png");
   sheo_happy_1 = await loadImage("guis/sheo_happy_1.png");
 
+  border_agent_neutral_1 = await loadImage("guis/border_agent_neutral_1.png");
+  border_agent_mad_1 = await loadImage("guis/border_agent_mad_1.png");
+  border_agent_happy_1 = await loadImage("guis/border_agent_happy_1.png");
+
   webcam = new Picture(itguy_neutral_1);
   webcam.setPosition(1630, 300);
   webcam.setName("webcam");
@@ -752,7 +756,7 @@ function drawFiles() {
         fill(0);
         text("Capture the escapees using\nthe truck!\nUse WASD for controls.\nEscapees Left: " + people.length + "\nEscaped: " + escaped.length, 1400, 200);
         if (people.length == 0) {
-          borderControl_outro();
+          borderControl_outro(escaped.length);
         }
         break;
       }
@@ -1096,7 +1100,7 @@ function failStateSequence() {
 // borderControl
 function borderControl_intro() {
   addChat("Border Control", new ChatText("You.", true));
-  setWebcam("Border Control", general_neutral_1);
+  setWebcam("Border Control", border_agent_neutral_1);
   addChat("Border Control", new ChatText("We've been having a real headache because the\nmilitary decided to send all our trains\non the destroyed rail line.", true));
   addChat("Border Control", new ChatText("And now, we have a bunch of pigs on the run to the border.", true));
   addChat("Border Control", new ChatText("You wouldn't happen to know anything about that,\nwould ya?.", true));
@@ -1106,16 +1110,17 @@ function borderControl_intro() {
     });
     addToQueue(2, function() {
       addChat("Border Control", new ChatText("you WHAT?!", true));
-      setWebcam("Border Control", general_mad_1);
+      setWebcam("Border Control", border_agent_mad_1);
       trust -= 5;
     });
     addToQueue(1, function() {
-      addChat("Border Control", new ChatText("How dare you listen to that Crypto-Ferocian frog!", true));
+      addChat("Border Control", new ChatText("how dare that Crypto-Ferocian frog\nsabotage our operation!", true));
     });
     addToQueue(1, function() {
-      addChat("Border Control", new ChatText("If it were up to me, I would have you\nshut down here and now!", true));
+      addInteractionButton("Border Control", new InteractionButton("I understand\nthat you are displeased.", function() {
+        borderControl_intro_1();
+      }));
     });
-    borderControl_intro_2();
   }));
   addInteractionButton("Border Control", new InteractionButton("No, sir.", function() {
     addToQueue(1, function() {
@@ -1124,6 +1129,33 @@ function borderControl_intro() {
     borderControl_intro_2();
   }));
 }
+function borderControl_intro_1() {
+  addToQueue(1, function() {
+    addChat("Border Control", new ChatText("I understand that you are displeased.\nIs there any assistance I can provide in order to\nalleviate the situation?", false));
+  });
+  addToQueue(1, function() {
+    addChat("Border Control", new ChatText("you can help by kissing my ass", true));
+  });
+  addToQueue(1, function() {
+    addChat("Border Control", new ChatText("...", true));
+    setWebcam("Border Control", border_agent_neutral_1);
+  });
+  addToQueue(1, function() {
+    addChat("Border Control", new ChatText("Actually, there is something you can help with.", true));
+  });
+  addToQueue(2, function() {
+    addChat("Border Control", new ChatText("Consider this your driver's test.\nI'm gonna give you control over the operation\nto recapture these aliens.", true));
+    setWebcam("Border Control", border_agent_happy_1);
+  });
+  addToQueue(3, function() {
+    addChat("Border Control", new ChatText("In other words,\nclean up your fucking mess.", true));
+    setWebcam("Border Control", border_agent_mad_1);
+  });
+  addToQueue(1, function() {
+    addChat("Border Control", new ChatText("Do it right or I swear to Atrocia I'll shut you down.", true));
+  });
+  borderControl_intro_2();
+}
 function borderControl_intro_2() {
   addToQueue(1, function() {
     borderFileBTN = new ChatButton(borderControlFileButton, true, openBorderControl);
@@ -1131,10 +1163,11 @@ function borderControl_intro_2() {
     addChat("Border Control", borderFileBTN);
   });
 }
-function borderControl_outro() {
+function borderControl_outro(escaped) {
   fileOpen = false;
   borderFileBTN.setClicks(0);
-  chats["Logistics Consulting"]["completed"] = true;
+  trust += ((1 - (escaped / 10)) * 30);
+  chats["Border Control"]["completed"] = true;
 }
 // logistics
 function logistics_intro() {
@@ -1876,7 +1909,7 @@ function drawHelpTab() {
 }
 
 function libraryButton() {
-  console.log("library pressed!")
+  console.log("library pressed!");
 }
 
 function draw() {
