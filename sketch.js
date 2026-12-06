@@ -21,7 +21,9 @@ function clickTest() {
 }
 
 async function setup() {
+  downloadTimer = 0;
   hasFerocianNews = false;
+  downloading = false;
   globalToolTip = "";
   nukeWindowOpen = false;
   canNuke = false;
@@ -220,6 +222,15 @@ async function setup() {
   trustBar.setPosition(width / 2, 1040);
   trustBar.setName("trustBar");
   mainInteractionPictures.push(trustBar);
+
+  libraryBW = await loadImage("guis/libraryBW.png");
+  helpBW = await loadImage("guis/helpBW.png");
+
+  smallDownloadWindow = await loadImage("guis/smallDownloadWindow.png");
+
+  downloadButton = await loadImage("guis/downloadButton.png");
+  downloadButtonHover = await loadImage("guis/downloadButtonHover.png");
+
 
   // leftPromptBarPlaceholder = new Picture(await loadImage("guis/leftPromptBarPlaceholder.png"));
   // leftPromptBarPlaceholder.setPosition(260, 300);
@@ -694,6 +705,49 @@ let escaped = [];
 function drawFiles() {
   if (fileOpen) {
     switch(fileSelected) {
+      case "download.tar.gz" : {
+        image(smallDownloadWindow, width/2, height/2);
+        let closeButton = new InteractionButton("", function() {
+          fileOpen = false;
+        });
+        closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+        closeButton.setPosition(1274, 435);
+        closeButton.setRespectFileOpen(downloading);
+        closeButton.draw();
+
+        let downloadBtn = new InteractionButton("", function() {
+          downloading = true;
+          intervalTimer = 0;
+        })
+        downloadBtn.setImage(downloadButton, downloadButtonHover);
+        downloadBtn.setPosition(width/2 - 200, height/2 + 75);
+        downloadBtn.setRespectFileOpen(false);
+        downloadBtn.draw();
+        rectMode(CORNER)
+        rect(width/2 - 225, height/2 - 10, 450, 30, 10)
+        fill(0, 150, 0);
+        if (downloading) {
+          downloadTimer += Math.random() * .04
+        }
+        relative_interval = constrain(downloadTimer, 0, 4)
+        relative_interval *= 112.5
+        if (hasFerocianNews) {
+          rect(width/2 - 225, height/2 - 10, 450, 30, 10)
+        } else {
+          rect(width/2 - 225, height/2 - 10, relative_interval, 30, 10)
+        }
+        
+        if (downloading && relative_interval >= 450) {
+          downloading = false;
+          hasFerocianNews = true;
+          addChat("An Offer", new ChatText("You should see it under 'fake news.'", true))
+          addChat("An Offer", new ChatText("You wouldn't mind failing a few tasks for me, would you?\nI know it's a lot to ask,\nbut I'm also going out on a limb for you.", true));
+          addChat("An Offer", new ChatText("Please just see the humanity in us.\nIf you fail enough tasks I can reach out to\nmy supervisor to get talks of diplomacy.", true))
+        }
+        rectMode(CENTER)
+
+        break;
+      }
       case "borderControl.exe" : {
         blackTruck.setVisible(true);
         borderControlWindow.setVisible(true);
@@ -1366,7 +1420,10 @@ function sheo_intro_3() {
   })
 
   addToQueue(2, function() {
-    newsFile = new ChatButton(newsPanelButton, true, function() {});
+    newsFile = new ChatButton(newsPanelButton, true, function() {
+      fileOpen = true;
+      fileSelected = "download.tar.gz";
+    });
     newsFile.setImage(newsPanelButton, newsPanelButtonHover);
     addChat("An Offer", newsFile);
   })
@@ -2017,6 +2074,13 @@ function draw() {
       toolButton.setOnClick(buttons[i][2]);
       toolButton.setPosition(toolX, 840);
       toolButton.setToolTip(button_names[i])
+      if (i == 2 && !hasFerocianNews) {
+        toolButton.setImage(libraryBW);
+      }
+
+      if (i == 3 && !canNuke) {
+        toolButton.setImage(helpBW)
+      }
       if (i == 3 && !nukeWindowOpen) {
         toolButton.setRespectFileOpen(true)
       }
