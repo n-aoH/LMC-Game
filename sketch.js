@@ -334,6 +334,7 @@ async function setup() {
   setUpChats()
 
   //kgb_intro_1()
+  it_intro_1()
   logistics_intro();
   sheo_intro_1();
   borderControl_intro();
@@ -1322,7 +1323,7 @@ function sheo_intro_2() {
 }
 
 function sheo_intro_3() {
-  addChat("An offer", new ChatText("Sure, I'm interested.", false));
+  addChat("An Offer", new ChatText("Sure, I'm interested.", false));
   addToQueue(2, function () {
     addChat("An Offer", new ChatText("Of course.", true))
   })
@@ -1769,7 +1770,7 @@ function drawToolTip() {
   if (globalToolTip != "") {
     fill(20)
     rectMode(CORNER)
-    let bounds = font.textBounds(globalToolTip, 0, 0, 25)
+    let bounds = font.textBounds(globalToolTip.replaceAll(" ", "x"), 0, 0, 25)
     let mx = mouseX + 30;
     let my = mouseY + 10;
     rect(mx-10,my-10, bounds.w+20, bounds.h+20)
@@ -1973,6 +1974,7 @@ function draw() {
     drawCamera();
     toolbox.draw();
     buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
+    button_names = ["Camera", "News", "Fake News", "Help"];
     let toolButton = new InteractionButton("",console.log)
     toolButton.setRespectFileOpen(false);
     let toolX = 1515
@@ -1981,14 +1983,15 @@ function draw() {
       toolButton.setImage(buttons[i][0], buttons[i][1]);
       toolButton.setOnClick(buttons[i][2]);
       toolButton.setPosition(toolX, 840);
+      toolButton.setToolTip(button_names[i])
       if (i == 3 && !nukeWindowOpen) {
         toolButton.setRespectFileOpen(true)
       }
       toolButton.draw();
-      drawToolTip();
 
       toolX += 80;
     }
+    drawToolTip();
   } else if (stage == -1) {
     let adjustedTime = intervalTimer / 2
     fill(255, 0, 0, (adjustedTime + 2)/nukeText.length * 255);
