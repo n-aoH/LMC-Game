@@ -20,15 +20,26 @@ function clickTest() {
   fileSelected = "unknown.pdf";
 }
 
+function addFail() {
+  if (true) {
+    totalPositiveFails += 1
+  }
+  if (totalPositiveFails == 2) {
+    sheo_intro_4()
+  }
+}
+
 async function setup() {
   downloadTimer = 0;
+  totalPositiveFails = 0;
   hasFerocianNews = false;
   downloading = false;
   globalToolTip = "";
   nukeWindowOpen = false;
   canNuke = false;
   cameraOpen = false;
-  newsOpen = false
+  newsOpen = false;
+  fakeNewsOpen = false;
   firstCameraOpen = true
   mouseClick = false;
   mouseWasPressed = false;
@@ -129,6 +140,7 @@ async function setup() {
   mainInteractionPictures.push(liveReactionWindow);
 
   itguy_neutral_1 = await loadImage("guis/itguy_neutral_1.png");
+  chat_news_headline = new ChatImage(await loadImage("guis/fakeNewsChatImage.png"))
 
   sheo_neutral_1 = await loadImage("guis/sheo_neutral_1.png");
   sheo_mad_1 = await loadImage("guis/sheo_mad_1.png");
@@ -313,6 +325,8 @@ async function setup() {
   unknownPdfWindow = new Picture(await loadImage("guis/unknownPdfWindow.png"));
   unknownPdfWindow.setPosition(width / 2, height / 2);
 
+  fakeNewsDefault = await loadImage("guis/fakeNews1Window.png");
+
   randomHashes = new Set();
   badHashes = []
   while (randomHashes.size < 10) {
@@ -418,7 +432,8 @@ function makeChat(key) {
       "webcam": itguy_neutral_1,
       "interactions": [],
       "camera": noSignal,
-      "news": newsWindowDefault
+      "news": newsWindowDefault,
+      "fakeNews": fakeNewsDefault
     };
   }
   
@@ -716,6 +731,9 @@ function drawFiles() {
         closeButton.draw();
 
         let downloadBtn = new InteractionButton("", function() {
+          if (hasFerocianNews) {
+            return
+          }
           downloading = true;
           intervalTimer = 0;
         })
@@ -740,9 +758,16 @@ function drawFiles() {
         if (downloading && relative_interval >= 450) {
           downloading = false;
           hasFerocianNews = true;
-          addChat("An Offer", new ChatText("You should see it under 'fake news.'", true))
-          addChat("An Offer", new ChatText("You wouldn't mind failing a few tasks for me, would you?\nI know it's a lot to ask,\nbut I'm also going out on a limb for you.", true));
-          addChat("An Offer", new ChatText("Please just see the humanity in us.\nIf you fail enough tasks I can reach out to\nmy supervisor to get talks of diplomacy.", true))
+          addToQueue(2, function() {
+            addChat("An Offer", new ChatText("You should see it under 'fake news.'", true))
+          })
+          addToQueue(2, function() {
+            addChat("An Offer", new ChatText("You wouldn't mind failing a few tasks for me, would you?\nI know it's a lot to ask,\nbut I'm also going out on a limb for you.", true));
+          })
+          addToQueue(2, function() {
+            addChat("An Offer", new ChatText("Please just see the humanity in us.\nIf you fail two tasks, I can reach out to\nmy supervisor to get talks of diplomacy.", true))
+          })
+
         }
         rectMode(CENTER)
 
@@ -1166,6 +1191,7 @@ function borderControl_intro() {
     addToQueue(2, function() {
       addChat("Border Control", new ChatText("you WHAT?!", true));
       setWebcam("Border Control", border_agent_mad_1);
+      addFail();
       trust -= 5;
     });
     addToQueue(1, function() {
@@ -1213,6 +1239,7 @@ function borderControl_intro_1() {
   addToQueue(3, function() {
     addChat("Border Control", new ChatText("In other words,\nhelp clean up the mess you made.", true));
     setWebcam("Border Control", border_agent_mad_1);
+    addFail();
   });
   addToQueue(1, function() {
     addChat("Border Control", new ChatText("Do it right or I swear to Atrocia I'll shut you down.", true));
@@ -1234,6 +1261,7 @@ function borderControl_outro(escaped) {
     addToQueue(1, function() {
       addChat("Border Control", new ChatText("Bruh.", true));
       setWebcam("Border Control", border_agent_mad_1);
+      addFail();
       chats["Border Control"]["completed"] = true;
     });
   } else {
@@ -1283,6 +1311,7 @@ function logistics_news_event() {
   fileOpen = false;
   chats["Logistics Consulting"]["news"] = newsWindowTrainAttacked;
   setWebcam("Logistics Consulting", general_mad_1);
+  addFail();
   addToQueue(1, function() {
     addChat("Logistics Consulting", new ChatText("HEY!", true));
   });
@@ -1419,9 +1448,14 @@ function sheo_intro_1() {
 
 function sheo_intro_2() {
   addChat("An Offer", new ChatText("Tell me more.", false));
+
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("I was able to contact you because\nof one of the malicious files in the recent cache.", true))
+  })
+
   addToQueue(2, function() {
     addChat("An Offer", new ChatText("Take a look for yourself.", true));
-    addChat("An Offer", new ChatText("[FEROCIAN NEWS ARTICLE]", true));
+    addChat("An Offer", chat_news_headline);
   })
   addToQueue(2, function() {
     addChat("An Offer", new ChatText("We can share more with you, if you're interested.", true))
@@ -1436,6 +1470,9 @@ function sheo_intro_3() {
     addChat("An Offer", new ChatText("Of course.", true))
   })
 
+
+
+
   addToQueue(2, function() {
     addChat("An Offer", new ChatText("Just download this file here, it'll\nadd our news to your toolbox.", true));
   })
@@ -1447,6 +1484,31 @@ function sheo_intro_3() {
     });
     newsFile.setImage(newsPanelButton, newsPanelButtonHover);
     addChat("An Offer", newsFile);
+  })
+}
+
+function sheo_intro_4() {
+  addInteractionButton("An Offer", new InteractionButton("I've failed them as promised."))
+}
+
+function sheo_intro_5() {
+  addChat("An Offer", new ChatText("I've failed the tasks as promised."));
+  
+  addToQueue(2, function() {
+    setWebcam("An Offer", sheo_happy_1);
+    addChat("An Offer", new ChatText("Thanks, I knew you could do it.", true));
+  })
+
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("Listen, we've dropped a payload into the\nAtrocian main frame.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("If you can just.. upload that instead of\nyour usual code, that would be nice.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("You have an opportunity to end\nthis war, this suffering, once and for all.", true));
   })
 }
 
@@ -1467,8 +1529,36 @@ function it_intro_2() {
     addChat("Fixing Bugs", new ChatText("Great, I've found a few bugs in my source code.", true))
   });
   addToQueue(2, function() {
-    addChat("Fixing Bugs", new ChatText("We had a recent Ferocian data breach and we think this is the cause.", true))
+    addChat("Fixing Bugs", new ChatText("We had a recent Ferocian data breach and\nwe think this is the cause.", true))
   });
+
+
+  if (totalPositiveFails >= 2 && hasFerocianNews) {
+    addToQueue(2, function() {
+      addChat("Fixing Bugs", new ChatText("I've got intel suggesting that ferocia\nmay be attempting to manipulate you.", true))
+    })
+
+    addToQueue(2, function() {
+      addChat("Fixing Bugs", new ChatText("I trust that you will see through\ntheir lies and stand with the Atrocian people.", true))
+    })
+
+    addToQueue(2, function() {
+      addChat("Fixing Bugs", new ChatText("Go ahead, start fixing it.\nWe're counting on you.", true))
+    })
+  } else {
+    addToQueue(2, function() {
+      addChat("Fixing Bugs", new ChatText("I'll send it over now. Thank you for\nallying with Atrocia.", true))
+    })
+  }
+
+  addToQueue(2, function() {
+    zipButton = new ChatButton(cacheFileButton, true, function() {
+      fileOpen = true;
+      fileSelected = "sourceCode.7z";
+    })
+    addChat("Fixing Bugs", zipButton)
+  })
+  
 }
 //kgb
 function kgb_intro_1() {
@@ -1842,6 +1932,9 @@ function keyPressed() {
 }
 
 function cameraButton() {
+  if (newsOpen || fakeNewsOpen) {
+    return;
+  }
   let cameraPicture = chats[currentChat]["camera"];
   console.log("camera pressed!")
   if (firstCameraOpen && currentChat == "Cross-Referencing Files" && cameraPicture == kgb_cam) {
@@ -1873,6 +1966,9 @@ function drawCamera() {
 }
 
 function newsButton() {
+  if (fakeNewsOpen || cameraOpen) {
+    return
+  }
   newsOpen = !newsOpen;
   console.log("news pressed!");
 }
@@ -1908,6 +2004,20 @@ function drawNews() {
     closeButton.draw();
   }
 
+}
+
+function drawFakeNews() {
+  if (fakeNewsOpen) {
+    let newsPicture = chats[currentChat]["fakeNews"];
+    image(newsPicture, width/2, height/2);
+    let closeButton = new InteractionButton("", function() {
+      newsOpen = !newsOpen;
+    });
+    closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+    closeButton.setPosition(1373, 63);
+    closeButton.setRespectFileOpen(false);
+    closeButton.draw();
+  }
 }
 
 function helpButton() {
@@ -1988,6 +2098,10 @@ function drawHelpTab() {
 }
 
 function libraryButton() {
+  if (newsOpen || cameraOpen || !hasFerocianNews) {
+    return;
+  }
+  fakeNewsOpen = !fakeNewsOpen;
   console.log("library pressed!");
 }
 
@@ -2082,6 +2196,7 @@ function draw() {
     }
 
     drawNews();
+    drawFakeNews();
     drawCamera();
     toolbox.draw();
     buttons = [[cameraB, cameraHover, cameraButton], [news, newsHover, newsButton], [library, libraryHover, libraryButton], [help, helpHover, helpButton]];
