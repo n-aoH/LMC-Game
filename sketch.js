@@ -274,6 +274,9 @@ async function setup() {
   newsPanelButton = await loadImage("guis/news-panel1FileButton.png");
   newsPanelButtonHover = await loadImage("guis/news-panel1FileButtonHover.png");
 
+  sourceCodeFileButton = await loadImage("guis/sourceCodeFileButton.png");
+  sourceCodeFileButtonHover = await loadImage("guis/sourceCodeFileButtonHover.png");
+
   interactionButton = await loadImage("guis/unselectedBox.png");
   interactionButtonSelected = await loadImage("guis/selectedBox.png");
 
@@ -740,6 +743,10 @@ let escaped = [];
 function drawFiles() {
   if (fileOpen) {
     switch(fileSelected) {
+      case "sourceCode.7z" : {
+        image()
+        break;
+      }
       case "download.tar.gz" : {
         image(smallDownloadWindow, width/2, height/2);
         let closeButton = new InteractionButton("", function() {
@@ -1590,6 +1597,7 @@ function it_intro_2() {
       fileOpen = true;
       fileSelected = "sourceCode.7z";
     })
+    zipButton.setImage(sourceCodeFileButton, sourceCodeFileButtonHover);
     addChat("Fixing Bugs", zipButton)
   })
   
@@ -1854,7 +1862,7 @@ class InteractionButton {
       fill(this.textColor);
       if (hover) {
         if (this.firstHover) {
-          getFromArray("hoverSound", soundEffects).getSFX().play();
+          //getFromArray("hoverSound", soundEffects).getSFX().play();
           this.firstHover = false;
           //console.log(this.firstHover);
         }
