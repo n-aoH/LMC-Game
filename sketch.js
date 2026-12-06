@@ -1177,15 +1177,30 @@ function borderControl_outro(escaped) {
   if (escaped >= 4) {
     trust -= ((escaped / 10) * 15);
     addToQueue(1, function() {
-      addChat("Border Control", new ChatText("Bruh.", true));
+      addChat("Border Control", new ChatText("bruh", true));
       setWebcam("Border Control", border_agent_mad_1);
+    });
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("well there goes my bonus for the month", true));
+    });
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("thanks alot robo", true));
       chats["Border Control"]["completed"] = true;
     });
   } else {
     trust += ((1 - (escaped / 10)) * 15);
     addToQueue(1, function() {
-      addChat("Border Control", new ChatText("Impressive.", true));
+      addChat("Border Control", new ChatText("sweeeet", true));
       setWebcam("Border Control", border_agent_happy_1);
+    });
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("Looks like I'm getting my bonus for the month!", true));
+    });
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("You're not too bad at this, robo.\nToo bad you're wasted on the the army...", true));
+    });
+    addToQueue(1, function() {
+      addChat("Border Control", new ChatText("We'll be in touch.", true));
       chats["Border Control"]["completed"] = true;
     });
   }
