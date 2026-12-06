@@ -6,7 +6,6 @@ let fileOpen;
 let trust;
 let morality;
 let words;
-let promptSelected;
 let titlePic;
 // store assets
 let titleScreenPictures = [];
@@ -40,7 +39,6 @@ async function setup() {
   visualHue = 0;
   currentHue = 112;
   stage = 0;
-  promptSelected = 0;
   fileOpen = false;
   replacedText = ["There's a tiny click as you're powered off for good.", "All good things must come to an end eventually.",
     "In your final moments, you hear something about a Project Raven soon to start."];
@@ -93,12 +91,13 @@ async function setup() {
   signInPic = new Picture(await loadImage("guis/signIn.png"));
   signInPic.setPosition(width / 2, 550);
   signInPic.setName("signIn");
+  signInPic.setVisible(false);
   titleScreenPictures.push(signInPic);
 
   signInPicAlt = new Picture(await loadImage("guis/glowySignIn.png"));
   signInPicAlt.setPosition(width / 2, 550);
   signInPicAlt.setName("glowySignIn");
-  //signInPicAlt.setVisible(false);
+  signInPicAlt.setVisible(false);
   titleScreenPictures.push(signInPicAlt);
 
   linePic = new Picture(await loadImage("guis/lineGradient.png"));
@@ -446,22 +445,15 @@ function tween(a, b, t) {
 // Written by Noah and Marcus
 hovered = false;
 hovered1 = false;
+hovered2 = false;
+hovered3 = false;
 function titleScreenButtons() {
-  swapVisible(titleScreenPictures, "glowySignIn", "signIn");
-  if (mouseX > width / 2 - 160 && mouseX < width / 2 + 160
-    && mouseY > 550 - 40 && mouseY < 550 + 40) {
-    if (!hovered) {
-      getFromArray("hoverSound", soundEffects).getSFX().play();
-      hovered = true;
-    }
-    if (mouseClick) {
-      stage++;
-      promptSelected++;
-    }
-    swapVisible(titleScreenPictures, "signIn", "glowySignIn");
-  } else {
-    hovered = false;
-  }
+  signIn = new InteractionButton("", function() {
+    stage++;
+  });
+  signIn.setImage(signInPic.getPic(), signInPicAlt.getPic());
+  signIn.setPosition(width / 2, 550);
+  signIn.draw();
   
   //settings button
   let settingsX = width / 2;
@@ -470,10 +462,12 @@ function titleScreenButtons() {
   textSize(40);
   textAlign(CENTER, CENTER);
   text("Settings", settingsX, settingsY);
+  text("Credits", settingsX, settingsY + 60);
+  text("Quit", settingsX, settingsY + 120);
   fill(255, 255, 255, 100);
   if (mouseX > settingsX - 125 && mouseX < settingsX + 125
     && mouseY > settingsY - 30 && mouseY < settingsY + 30) {
-    rect(settingsX, settingsY, 250, 60);
+    rect(settingsX, settingsY, 250, 50);
     if (!hovered1) {
       getFromArray("hoverSound", soundEffects).getSFX().play();
       hovered1 = true;
@@ -483,6 +477,32 @@ function titleScreenButtons() {
     }
   } else {
     hovered1 = false;
+  }
+  if (mouseX > settingsX - 125 && mouseX < settingsX + 125
+    && mouseY > settingsY + 60 - 30 && mouseY < settingsY + 60 + 30) {
+    rect(settingsX, settingsY + 60, 250, 50);
+    if (!hovered2) {
+      getFromArray("hoverSound", soundEffects).getSFX().play();
+      hovered2 = true;
+    }
+    if (mouseClick) {
+      // settings menu
+    }
+  } else {
+    hovered2 = false;
+  }
+  if (mouseX > settingsX - 125 && mouseX < settingsX + 125
+    && mouseY > settingsY + 120 - 30 && mouseY < settingsY + 120 + 30) {
+    rect(settingsX, settingsY + 120, 250, 50);
+    if (!hovered3) {
+      getFromArray("hoverSound", soundEffects).getSFX().play();
+      hovered3 = true;
+    }
+    if (mouseClick) {
+      // settings menu
+    }
+  } else {
+    hovered3 = false;
   }
 }
 // Written by Noah and Marcus
@@ -1015,7 +1035,6 @@ function drawFiles() {
           trust += 5;
           addChat("Scrub A File", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
           chats["Scrub A File"]["completed"] = true;
-          promptSelected++;
           setWebcam("Scrub A File", itguy_happy_1)
           goToNextChats();
         }
@@ -1606,6 +1625,7 @@ class InteractionButton {
     this.tweenX = 0;
     this.tweenY = 0;
     this.tooltip = "";
+    this.firstHover = true;
   }
 
   setToolTip(tooltip) {
@@ -1685,6 +1705,11 @@ class InteractionButton {
     } else { //regular reusable button
       fill(this.textColor);
       if (hover) {
+        if (this.firstHover) {
+          getFromArray("hoverSound", soundEffects).getSFX().play();
+          this.firstHover = false;
+          //console.log(this.firstHover);
+        }
         if (this.tooltip != "") {
           globalToolTip = this.tooltip;
         }
@@ -1695,6 +1720,8 @@ class InteractionButton {
         textAlign(CENTER, CENTER);
       } else {
         image(this.pic, this.x, this.y)
+        //console.log(this.firstHover);
+        this.firstHover = true;
       }
       if (mouseClick && hover && (!this.respectFileOpen || !fileOpen)) {
         this.onClick();
