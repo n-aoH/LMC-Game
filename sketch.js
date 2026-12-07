@@ -793,6 +793,7 @@ function drawFiles() {
           }
         }
         function failGame() {
+          fileOpen = false;
           if (hasFerocianNews && totalPositiveFails >= 2) {
             setWebcam("Fixing Bugs", sheo_happy_1);
             addChat("Thanks for your hard work, Sparrow.", true);
