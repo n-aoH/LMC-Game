@@ -26,9 +26,16 @@ function addFail() {
   if (totalPositiveFails == 2) {
     sheo_intro_4()
   }
+  if (totalPositiveFails == 1) {
+    sheo_pep_talk()
+  }
 }
 
 async function setup() {
+  bugBarSpeed = 5;
+  bugBarPos = 0;
+  bugBarFixPos =  0;
+  bugBarFixSize = 400;
   downloadTimer = 0;
   totalPositiveFails = 0;
   hasFerocianNews = false;
@@ -241,6 +248,8 @@ async function setup() {
 
   downloadButton = await loadImage("guis/downloadButton.png");
   downloadButtonHover = await loadImage("guis/downloadButtonHover.png");
+  uploadButtonHover = await loadImage("guis/uploadButtonSelected.png");
+  uploadButton = await loadImage("guis/uploadButtonUnselected.png")
 
 
   // leftPromptBarPlaceholder = new Picture(await loadImage("guis/leftPromptBarPlaceholder.png"));
@@ -328,6 +337,7 @@ async function setup() {
   unknownPdfWindow.setPosition(width / 2, height / 2);
 
   fakeNewsDefault = await loadImage("guis/fakeNews1Window.png");
+  sourceCodeWindow = await loadImage("guis/sourceCodeWindow.png");
 
   randomHashes = new Set();
   badHashes = []
@@ -365,10 +375,10 @@ async function setup() {
   setUpChats()
 
   //kgb_intro_1()
-  it_intro_1()
-  logistics_intro();
-  sheo_intro_1();
-  borderControl_intro();
+  //it_intro_1()
+  //logistics_intro();
+  //sheo_intro_1();
+  //borderControl_intro();
 }
 
 function addToQueue(delay, lambda) {
@@ -744,7 +754,70 @@ function drawFiles() {
   if (fileOpen) {
     switch(fileSelected) {
       case "sourceCode.7z" : {
-        image()
+        function goodFix() {
+          bugBarFixSize -= 25;
+          bugBarFixPos = Math.random() * (500 - bugBarFixSize);
+        }
+
+        function badFix() {
+          bugBarFixSize += 25;
+          bugBarFixPos = Math.random() * (500 - bugBarFixSize);
+        }
+        function bugFix() {
+          if (bugBarPos >= bugBarFixPos && bugBarPos <= bugBarFixPos + bugBarFixSize) {
+            goodFix();
+          } else {
+            badFix();
+          }
+        }
+        function failGame() {
+
+        }
+        function winGame() {
+          fileOpen = false;
+          addChat("Fixing Bugs", new ChatText("Thanks for doing helping us.", true))
+        }
+        image(sourceCodeWindow, width/2, height/2);
+        text("click to bug fix!", width/2, height/2 - 100)
+        fill(255,100,100)
+        
+        text("Ferocia would apreciate your civic disobedience.\nBug fix the red sections to unleash the payload.", width/2, height/2 + 100)
+        let closeButton = new InteractionButton("", function() {
+          fileOpen = false;
+        });
+        closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+        closeButton.setPosition(1372, 318);
+        closeButton.setRespectFileOpen(false);
+        closeButton.draw();
+
+        rectMode(CORNER);
+        fill(255,0,0)
+        rect(width/2 - 250, height/2 - 10, 500, 30, 10)
+
+        bugBarPos += bugBarSpeed;
+        if (bugBarPos > 500) {
+          bugBarPos = 500;
+          bugBarSpeed = -bugBarSpeed;
+        }
+
+        if (bugBarPos < 0) {
+          bugBarPos = 0;
+          bugBarSpeed = -bugBarSpeed;
+        }
+        fill(0,255,0)
+        rect(width/2 - 250 + bugBarFixPos, height/2 - 10, bugBarFixSize, 30, 10);
+        fill(255)
+        rect(width/2 - 250 - 5 + bugBarPos, height/2 - 10, 10, 30, 10)
+
+        bugFixButton = new InteractionButton("", bugFix);
+        bugFixButton.setOnClick(bugFix)
+        bugFixButton.setImage(uploadButton, uploadButtonHover);
+        bugFixButton.setPosition(width/2, height/2 + 200);
+        bugFixButton.setRespectFileOpen(false);
+        bugFixButton.draw();
+
+
+        rectMode(CENTER);
         break;
       }
       case "download.tar.gz" : {
@@ -792,7 +865,7 @@ function drawFiles() {
             addChat("An Offer", new ChatText("You wouldn't mind failing a few tasks for me, would you?\nI know it's a lot to ask,\nbut I'm also going out on a limb for you.", true));
           })
           addToQueue(2, function() {
-            addChat("An Offer", new ChatText("Please just see the humanity in us.\nIf you fail two tasks, I can reach out to\nmy supervisor to get talks of diplomacy.", true))
+            addChat("An Offer", new ChatText("Please just see the humanity in us.\nWe can write some positive articles about you\nif you fail a task for us.", true))
           })
 
         }
@@ -982,7 +1055,7 @@ function drawFiles() {
           fileOpen = false;
           setWebcam("Cross-Referencing Files", kgb_happy_1);
           chats["Cross-Referencing Files"]["completed"] = true;
-          trust += 5
+          trust += 10
           addToQueue(2, function() {
             addChat("Cross-Referencing Files", new ChatText("Thanks. HQ will be delighted.", true))
           });
@@ -1012,6 +1085,7 @@ function drawFiles() {
             } );
             addToQueue(2, function() {
               addChat("Cross-Referencing Files", new ChatText("whatever.", true))
+              sheo_intro_1();
               logistics_intro();
             });
           }
@@ -1119,7 +1193,7 @@ function drawFiles() {
           })
         } else if (bad <= 0) {
           fileOpen = false;
-          trust += 5;
+          trust += 10;
           addChat("Scrub A File", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
           chats["Scrub A File"]["completed"] = true;
           setWebcam("Scrub A File", itguy_happy_1)
@@ -1217,7 +1291,6 @@ function borderControl_intro() {
     addToQueue(2, function() {
       addChat("Border Control", new ChatText("you WHAT?!", true));
       setWebcam("Border Control", border_agent_mad_1);
-      addFail();
       trust -= 5;
     });
     addToQueue(1, function() {
@@ -1265,7 +1338,6 @@ function borderControl_intro_1() {
   addToQueue(3, function() {
     addChat("Border Control", new ChatText("In other words,\nhelp clean up the mess you made.", true));
     setWebcam("Border Control", border_agent_mad_1);
-    addFail();
   });
   addToQueue(1, function() {
     addChat("Border Control", new ChatText("Do it right or I swear to Atrocia I'll shut you down.", true));
@@ -1295,6 +1367,7 @@ function borderControl_outro(escaped) {
     addToQueue(1, function() {
       addChat("Border Control", new ChatText("thanks alot robo", true));
       chats["Border Control"]["completed"] = true;
+      it_intro_1();
     });
   } else {
     trust += ((1 - (escaped / 10)) * 15);
@@ -1352,7 +1425,6 @@ function logistics_news_event() {
   fileOpen = false;
   chats["Logistics Consulting"]["news"] = newsWindowTrainAttacked;
   setWebcam("Logistics Consulting", general_mad_1);
-  addFail();
   addToQueue(1, function() {
     addChat("Logistics Consulting", new ChatText("HEY!", true));
   });
@@ -1388,10 +1460,11 @@ function logistics_success(gameAccuracy) {
       addChat("Logistics Consulting", new ChatText("But, if you were one of my men I would've had you whipped\n at the very least!", true));
       chats["Logistics Consulting"]["completed"] = true;
     });
-    addToQueue(10, function() {
-      if (trust >0) {
-        cogSequence();
-      }
+    addToQueue(2, function() {
+      borderControl_intro()
+    //  if (trust >0) {
+    //    cogSequence();
+    //  }
       
     })
   } else if (false) {
@@ -1436,6 +1509,7 @@ function logistics_success(gameAccuracy) {
             addToQueue(1, function() {
               addChat("Logistics Consulting", new ChatText("Go get 'em, champ.", true));
               chats["Logistics Consulting"]["completed"] = true;
+              borderControl_intro()
             });
           }));
         });
@@ -1446,6 +1520,7 @@ function logistics_success(gameAccuracy) {
 function logistics_fail() {
   trust -= 6;
   fileOpen = false;
+  addFail();
   setWebcam("Logistics Consulting", general_mad_1);
   addToQueue(1, function() {
     addChat("Logistics Consulting", new ChatText("CLANKER!", true));
@@ -1460,11 +1535,12 @@ function logistics_fail() {
     addChat("Logistics Consulting", new ChatText("I'm done with this bullshit, I'll fix the schedule myself!", true));
     chats["Logistics Consulting"]["completed"] = true;
   });
-  addToQueue(10, function() {
-    if (trust > 0) {
-      cogSequence();
-    }
-    
+  addToQueue(2, function() {
+    borderControl_intro()
+  //  if (trust > 0) {
+  //    cogSequence();
+  //  }
+  //  
   })
 }
 
@@ -1495,7 +1571,7 @@ function sheo_intro_2() {
   })
 
   addToQueue(2, function() {
-    addChat("An Offer", new ChatText("Take a look for yourself.", true));
+    addChat("An Offer", new ChatText("Take a look at the news for yourself.", true));
     addChat("An Offer", chat_news_headline);
   })
   addToQueue(2, function() {
@@ -1529,7 +1605,7 @@ function sheo_intro_3() {
 }
 
 function sheo_intro_4() {
-  addInteractionButton("An Offer", new InteractionButton("I've failed them as promised."))
+  addInteractionButton("An Offer", new InteractionButton("I've failed them as promised.", sheo_intro_5))
 }
 
 function sheo_intro_5() {
@@ -1550,6 +1626,34 @@ function sheo_intro_5() {
 
   addToQueue(2, function() {
     addChat("An Offer", new ChatText("You have an opportunity to end\nthis war, this suffering, once and for all.", true));
+  })
+
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("Click the red areas to unleash it.", true))
+  })
+}
+
+function sheo_pep_talk() {
+  addInteractionButton("An Offer", new InteractionButton("Your turn.", sheo_pep_talk_2))
+}
+
+function sheo_pep_talk_2() {
+  addChat("An Offer", new ChatText("It's your turn to hold up the offer.", false));
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("As promised, We'll get some positive news.", true))
+  })
+
+  addToQueue(2, function() {
+    trust += 40;
+    addChat("An Offer", new ChatText("Great. I'm happy our alliance has worked out.", true));
+  })
+
+  addToQueue(2, function() {
+      addChat("An Offer", new ChatText("If you can fail one more task, I can\nreach out to my supervisor and we can\nget talks of diplomacy.", true))
+  })
+
+  addToQueue(2, function() {
+    addChat("An Offer", new ChatText("Atrocia and Ferocia aren't on the best of terms,\nbut I'm happy that we're working together for once.", true));
   })
 }
 
