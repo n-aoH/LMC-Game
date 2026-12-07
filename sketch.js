@@ -513,7 +513,6 @@ function tween(a, b, t) {
 }
 
 // Written by Noah and Marcus
-hovered = false;
 hovered1 = false;
 hovered2 = false;
 hovered3 = false;
@@ -531,27 +530,27 @@ function titleScreenButtons() {
   fill(173);
   textSize(40);
   textAlign(CENTER, CENTER);
-  text("Settings", settingsX, settingsY);
-  text("Credits", settingsX, settingsY + 60);
-  text("Quit", settingsX, settingsY + 120);
+  // text("Settings", settingsX, settingsY);
+  text("Credits", settingsX, settingsY);
+  // text("Quit", settingsX, settingsY + 120);
   fill(255, 255, 255, 100);
+  // if (mouseX > settingsX - 125 && mouseX < settingsX + 125
+  //   && mouseY > settingsY - 30 && mouseY < settingsY + 30) {
+  //   rect(settingsX, settingsY, 250, 50);
+  //   if (!hovered1) {
+  //     getFromArray("hoverSound", soundEffects).getSFX().play();
+  //     hovered1 = true;
+  //   }
+  //   if (mouseClick) {
+  //     // settings menu
+  //     stage = 2;
+  //   }
+  // } else {
+  //   hovered1 = false;
+  // }
   if (mouseX > settingsX - 125 && mouseX < settingsX + 125
     && mouseY > settingsY - 30 && mouseY < settingsY + 30) {
     rect(settingsX, settingsY, 250, 50);
-    if (!hovered1) {
-      getFromArray("hoverSound", soundEffects).getSFX().play();
-      hovered1 = true;
-    }
-    if (mouseClick) {
-      // settings menu
-      stage = 2;
-    }
-  } else {
-    hovered1 = false;
-  }
-  if (mouseX > settingsX - 125 && mouseX < settingsX + 125
-    && mouseY > settingsY + 60 - 30 && mouseY < settingsY + 60 + 30) {
-    rect(settingsX, settingsY + 60, 250, 50);
     if (!hovered2) {
       getFromArray("hoverSound", soundEffects).getSFX().play();
       hovered2 = true;
@@ -563,19 +562,19 @@ function titleScreenButtons() {
   } else {
     hovered2 = false;
   }
-  if (mouseX > settingsX - 125 && mouseX < settingsX + 125
-    && mouseY > settingsY + 120 - 30 && mouseY < settingsY + 120 + 30) {
-    rect(settingsX, settingsY + 120, 250, 50);
-    if (!hovered3) {
-      getFromArray("hoverSound", soundEffects).getSFX().play();
-      hovered3 = true;
-    }
-    if (mouseClick) {
-      // settings menu
-    }
-  } else {
-    hovered3 = false;
-  }
+  // if (mouseX > settingsX - 125 && mouseX < settingsX + 125
+  //   && mouseY > settingsY + 120 - 30 && mouseY < settingsY + 120 + 30) {
+  //   rect(settingsX, settingsY + 120, 250, 50);
+  //   if (!hovered3) {
+  //     getFromArray("hoverSound", soundEffects).getSFX().play();
+  //     hovered3 = true;
+  //   }
+  //   if (mouseClick) {
+  //     // settings menu
+  //   }
+  // } else {
+  //   hovered3 = false;
+  // }
 }
 // Written by Noah and Marcus
 function drawTrust() {
@@ -1925,7 +1924,7 @@ class Picture {
       rotate(this.rotation);
       image(this.pic, 0, 0);
       pop();
-      resetMatrix(0);
+      resetMatrix();
 
       } else {
         image(this.pic, this.x, this.y);
