@@ -359,6 +359,8 @@ async function setup() {
   fakeNewsDefault = await loadImage("guis/fakeNews1Window.png");
   sourceCodeWindow = await loadImage("guis/sourceCodeWindow.png");
 
+  notificationImg = await loadImage("guis/notification.png");
+
   randomHashes = new Set();
   badHashes = []
   while (randomHashes.size < 10) {
@@ -447,10 +449,14 @@ async function setUpChats() {
 
 function swapChat(key) {
   if (trust > 0) {
+    chats[currentChat]["scrollValue"] = chatY;
+    chats[currentChat]["scrollValue"] = desiredChatBaseY;
     currentChat = key;
     img = chats[currentChat]["webcam"];
     cam = getFromArray("webcam", mainInteractionPictures);
     cam.setPic(img)
+    chatY = chats[currentChat]["scrollValue"];
+    desiredChatBaseY = chats[currentChat]["scrollValue"];
   }
 }
 
@@ -465,7 +471,10 @@ function makeChat(key) {
       "interactions": [],
       "camera": noSignal,
       "news": newsWindowDefault,
-      "fakeNews": fakeNewsDefault
+      "fakeNews": fakeNewsDefault,
+      "scrollValue": chatY,
+      "desiredScroll": desiredChatBaseY,
+      "checked": false
     };
   }
   
@@ -475,6 +484,7 @@ function addChat(key, element) {
   makeChat(key);
   
   chats[key]["chat"].push(element);
+  chats[key]["checked"] = false;
   
   chatY -= 1000;
   desiredChatBaseY -= 1000;
@@ -1930,6 +1940,7 @@ class Picture {
 function addInteractionButton(key, button) {
   makeChat(key)
   chats[key]["interactions"].push(button);
+  chats[key]["checked"] = false;
 }
 
 class InteractionButton {
@@ -2362,6 +2373,7 @@ function draw() {
     let yOffset = 225;
     let btn = new InteractionButton("", 0);
     btn.setImage(folderClosed, folderClosed);
+    chats[currentChat]["checked"] = true;
     for (let i = 0; i < in_progress.length; i++) {
       yOffset += 40
       btn.setPosition(270,yOffset);
@@ -2375,6 +2387,11 @@ function draw() {
         btn.setImage(folderClosed, chatHover);
       }
       btn.draw();
+      if (chats[in_progress[i]]["checked"] == false) {
+        image(notificationImg, 450, yOffset);
+      }
+      
+      
     }
 
     yOffset += 70;
