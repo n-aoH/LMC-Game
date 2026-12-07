@@ -95,6 +95,7 @@ async function setup() {
   scaleCanvas();
 
   font = await loadFont("SpaceGrotesk-Light.ttf");
+  font2 = await loadFont("Bitter-Light.ttf");
   //console.log(font);
   textFont(font);
 
@@ -119,6 +120,9 @@ async function setup() {
   signInPicAlt.setName("glowySignIn");
   signInPicAlt.setVisible(false);
   titleScreenPictures.push(signInPicAlt);
+
+  backButton = await loadImage("guis/backButton.png");
+  backButtonHover = await loadImage("guis/backButtonHover.png");
 
   linePic = new Picture(await loadImage("guis/lineGradient.png"));
   linePic.setPosition(width / 2, 630);
@@ -489,7 +493,7 @@ hovered2 = false;
 hovered3 = false;
 function titleScreenButtons() {
   signIn = new InteractionButton("", function() {
-    stage++;
+    stage = 1;
   });
   signIn.setImage(signInPic.getPic(), signInPicAlt.getPic());
   signIn.setPosition(width / 2, 550);
@@ -514,6 +518,7 @@ function titleScreenButtons() {
     }
     if (mouseClick) {
       // settings menu
+      stage = 2;
     }
   } else {
     hovered1 = false;
@@ -526,7 +531,8 @@ function titleScreenButtons() {
       hovered2 = true;
     }
     if (mouseClick) {
-      // settings menu
+      // credits
+      stage = 3;
     }
   } else {
     hovered2 = false;
@@ -1878,14 +1884,13 @@ class InteractionButton {
     this.onClick = onClick;
     this.x = 0;
     this.y = 0;
-    this.pic = interactionButton
-    this.hoverPic = interactionButtonSelected
-    this.dim = [interactionButton.width, interactionButton.height]
+    this.pic = interactionButton;
+    this.hoverPic = interactionButtonSelected;
+    this.dim = [interactionButton.width, interactionButton.height];
     this.respectFileOpen = true;
     this.tweenX = 0;
     this.tweenY = 0;
     this.tooltip = "";
-    this.firstHover = true;
   }
 
   setToolTip(tooltip) {
@@ -1945,6 +1950,7 @@ class InteractionButton {
 
   draw() {
     let hover = this.getHover();
+    console.log(this.firstHover);
     imageMode(CENTER);
     textAlign(CENTER,CENTER);
     textSize(25);
@@ -1965,11 +1971,6 @@ class InteractionButton {
     } else { //regular reusable button
       fill(this.textColor);
       if (hover) {
-        if (this.firstHover) {
-          //getFromArray("hoverSound", soundEffects).getSFX().play();
-          this.firstHover = false;
-          //console.log(this.firstHover);
-        }
         if (this.tooltip != "") {
           globalToolTip = this.tooltip;
         }
@@ -1980,10 +1981,9 @@ class InteractionButton {
         textAlign(CENTER, CENTER);
       } else {
         image(this.pic, this.x, this.y)
-        //console.log(this.firstHover);
-        this.firstHover = true;
       }
       if (mouseClick && hover && (!this.respectFileOpen || !fileOpen)) {
+        getFromArray("hoverSound", soundEffects).getSFX().play();
         this.onClick();
       }
     }
@@ -2165,9 +2165,9 @@ function drawFakeNews() {
     let newsPicture = chats[currentChat]["fakeNews"];
     image(newsPicture, width/2, height/2);
     let closeButton = new InteractionButton("", function() {
-      newsOpen = !newsOpen;
+      fakeNewsOpen = !fakeNewsOpen;
     });
-    closeButton.setImage(cargoWindowClose, cargoWindowCloseHover);
+    closeButton.setImage(cargoWindowCloseHover, cargoWindowClose);
     closeButton.setPosition(1373, 63);
     closeButton.setRespectFileOpen(false);
     closeButton.draw();
@@ -2439,9 +2439,27 @@ function draw() {
     if (cogText.length < adjustedTime) {
     image(cogMural, width/2, 400)
     }
+  } else if (stage == 2) { // settings
+    // body
+  } else if (stage == 3) { // credits
+    //
+    fill(255);
+    textAlign(CENTER);
+    textSize(40);
+    textFont(font2);
+    text("Created by Noah and Marcus", width / 2, 300);
+    fill(255, 0, 0);
+    text("Inspired By", width / 2, 370);
+    fill(255);
+    text("Papers, Please", width / 2, 440);
+    text("GUIS of Numerous Large Language Models", width / 2, 510);
+    textFont(font);
+    creditsBackButton = new InteractionButton("", function() {
+      stage = 0;
+    });
+    creditsBackButton.setImage(backButton, backButtonHover);
+    creditsBackButton.setPosition(width / 2, 850);
+    creditsBackButton.draw();
   }
-
-  
-
   mouseWasPressed = mouseIsPressed;
 }
