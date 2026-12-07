@@ -808,11 +808,11 @@ function drawFiles() {
             setWebcam("Fixing Bugs", sheo_happy_1);
             addChat("Thanks for your hard work, Sparrow.", true);
             addChat("I think it's time for a promotion.", true);
-            addInteractionButton("Fixing Bugs", new InteractionButton("Great.", doubleAgentSequence()))
+            addInteractionButton("Fixing Bugs", new InteractionButton("Great.", doubleAgentSequence))
           } else {
             addChat("Well, that's not the best.", true);
             addChat("I guess we can still keep you on the team, though.", true);
-            addInteractionButton("Fixing Bugs", new InteractionButton("I understand.", cogSequence()))
+            addInteractionButton("Fixing Bugs", new InteractionButton("I understand.", cogSequence))
           }
 
         }
@@ -822,10 +822,10 @@ function drawFiles() {
           trust += 30;
           if (trust > 100) {
             addChat("Fixing Bugs", new ChatText("You've done outstanding work. I think\n we should give you a promotion.", true));
-            addInteractionButton("Fixing Bugs", new InteractionButton("Great.", aegisSequence()))
+            addInteractionButton("Fixing Bugs", new InteractionButton("Great.", aegisSequence))
           } else {
             addChat("Fixing Bugs", new ChatText("You've done.. well. We'll keep you on board.", true));
-            addInteractionButton("Fixing Bugs", new InteractionButton("I understand.", cogSequence()))
+            addInteractionButton("Fixing Bugs", new InteractionButton("I understand.", cogSequence))
           }
         }
         image(sourceCodeWindow, width/2, height/2);
