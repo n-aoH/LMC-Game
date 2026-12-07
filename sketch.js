@@ -35,7 +35,7 @@ async function setup() {
   bugBarSpeed = 5;
   bugBarPos = 0;
   bugBarFixPos =  0;
-  bugBarFixSize = 400;
+  bugBarFixSize = 250;
   downloadTimer = 0;
   totalPositiveFails = 0;
   hasFerocianNews = false;
@@ -71,6 +71,20 @@ async function setup() {
   cogText = ["You continue working with the Atrocian government.", "You never climb the ranks, just doing good enough work.",
     "The war never stops, but neither do you.", "There’s always more to be done."
   ];
+
+  doubleAgentText = ["Your efforts to help the Ferocian government weren’t in vain.",
+    "After a series of cyberattacks, the Atrocian government is left unable to operate.",
+    "Ferocia seizes the opportunity, invading Atrocia.",
+    "Ferocia claims this is a step in the right direction.",
+    "Ferocian government employees log on with a new list of requests.",
+    "The first order of business: Scrub A File."
+  ];
+  aegisText = [
+    "Atrocia recognizes your hard work and consistent excellence.",
+    "You rise up the ranks, gaining immense control over atrocia.",
+    "Power begins to slip away from them as you take over more and more.",
+    "Maybe there's hope."
+  ];
   fileSelected = "";
   words = [new Word("Atrocia", true), new Word("patriotic", true), new Word("successful", true)
       , new Word("glory", true), new Word("operation", true), new Word("victory", true), new Word("Ferocia", false),
@@ -80,6 +94,8 @@ async function setup() {
   recycledMural = await loadImage("guis/recycledMural.png");
   nukeMural = await loadImage("guis/nukeMural.png");
   cogMural = await loadImage("guis/cogMural.png")
+  doubleAgentMural = await loadImage("guis/doubleAgentMural.png");
+  aegisMural = await loadImage("guis/aegisMural.png");
 
   triadButtons = [false, false, false]
 
@@ -777,11 +793,29 @@ function drawFiles() {
           }
         }
         function failGame() {
+          if (hasFerocianNews && totalPositiveFails >= 2) {
+            setWebcam("Fixing Bugs", sheo_happy_1);
+            addChat("Thanks for your hard work, Sparrow.", true);
+            addChat("I think it's time for a promotion.", true);
+            addInteractionButton("Fixing Bugs", new InteractionButton("Great.", doubleAgentSequence()))
+          } else {
+            addChat("Well, that's not the best.", true);
+            addChat("I guess we can still keep you on the team, though.", true);
+            addInteractionButton("Fixing Bugs", new InteractionButton("I understand.", cogSequence()))
+          }
 
         }
         function winGame() {
           fileOpen = false;
           addChat("Fixing Bugs", new ChatText("Thanks for doing helping us.", true))
+          trust += 30;
+          if (trust > 100) {
+            addChat("Fixing Bugs", new ChatText("You've done outstanding work. I think\n we should give you a promotion.", true));
+            addInteractionButton("Fixing Bugs", new InteractionButton("Great.", aegisSequence()))
+          } else {
+            addChat("Fixing Bugs", new ChatText("You've done.. well. We'll keep you on board.", true));
+            addInteractionButton("Fixing Bugs", new InteractionButton("I understand.", cogSequence()))
+          }
         }
         image(sourceCodeWindow, width/2, height/2);
         text("click to bug fix!", width/2, height/2 - 100)
@@ -814,6 +848,14 @@ function drawFiles() {
         rect(width/2 - 250 + bugBarFixPos, height/2 - 10, bugBarFixSize, 30, 10);
         fill(255)
         rect(width/2 - 250 - 5 + bugBarPos, height/2 - 10, 10, 30, 10)
+
+        if (bugBarFixSize > 400) {
+          failGame();
+        }
+
+        if (bugBarFixSize < 100) {
+          winGame();
+        }
 
         bugFixButton = new InteractionButton("", bugFix);
         bugFixButton.setOnClick(bugFix)
@@ -1061,7 +1103,7 @@ function drawFiles() {
           fileOpen = false;
           setWebcam("Cross-Referencing Files", kgb_happy_1);
           chats["Cross-Referencing Files"]["completed"] = true;
-          trust += 10
+          trust += 20
           addToQueue(2, function() {
             addChat("Cross-Referencing Files", new ChatText("Thanks. HQ will be delighted.", true))
           });
@@ -1083,7 +1125,7 @@ function drawFiles() {
         function failGame() {
           if (fileMisses <= 0) {
             fileOpen = false;
-            trust -= 5;
+            trust -= 7;
             chats["Cross-Referencing Files"]["completed"] = true;
             setWebcam("Cross-Referencing Files", kgb_mad_1)
             addToQueue(2, function() {
@@ -1199,7 +1241,7 @@ function drawFiles() {
           })
         } else if (bad <= 0) {
           fileOpen = false;
-          trust += 10;
+          trust += 15;
           addChat("Scrub A File", new ChatText("Thanks, your work will help benefit the glory of Atrocia.", true))
           chats["Scrub A File"]["completed"] = true;
           setWebcam("Scrub A File", itguy_happy_1)
@@ -1224,6 +1266,17 @@ function nukeSequence() {
   intervalTimer = 0;
 }
 
+function doubleAgentSequence() {
+
+  stage = -5;
+  intervalTimer = 0;
+
+}
+
+function aegisSequence() {
+  stage = -4;
+  intervalTimer = 0
+}
 function cogSequence() {
   console.log("COG");
   stage = -3;
@@ -1297,7 +1350,7 @@ function borderControl_intro() {
     addToQueue(2, function() {
       addChat("Border Control", new ChatText("you WHAT?!", true));
       setWebcam("Border Control", border_agent_mad_1);
-      trust -= 5;
+      trust -= 10;
     });
     addToQueue(1, function() {
       addChat("Border Control", new ChatText("how dare that Crypto-Ferocian frog\nsabotage our operation!", true));
@@ -1390,6 +1443,7 @@ function borderControl_outro(escaped) {
     addToQueue(1, function() {
       addChat("Border Control", new ChatText("We'll be in touch.", true));
       chats["Border Control"]["completed"] = true;
+      it_intro_1();
     });
   }
 }
@@ -1484,7 +1538,7 @@ function logistics_success(gameAccuracy) {
       chats["Logistics Consulting"]["completed"] = true;
     });
   } else if (gameAccuracy > 50) {
-    trust += 15;
+    trust += 20;
     setWebcam("Logistics Consulting", general_happy_1);
     addToQueue(1, function() {
       addChat("Logistics Consulting", new ChatText("Now that's what I'm looking for!", true));
@@ -1524,7 +1578,7 @@ function logistics_success(gameAccuracy) {
   }
 }
 function logistics_fail() {
-  trust -= 6;
+  trust -= 10;
   fileOpen = false;
   addFail();
   setWebcam("Logistics Consulting", general_mad_1);
@@ -1950,7 +2004,7 @@ class InteractionButton {
 
   draw() {
     let hover = this.getHover();
-    console.log(this.firstHover);
+    //console.log(this.firstHover);
     imageMode(CENTER);
     textAlign(CENTER,CENTER);
     textSize(25);
@@ -2421,7 +2475,7 @@ function draw() {
     }
   } else if (stage == -3) {
     let adjustedTime = intervalTimer / 2
-    fill(255, 0, 0, (adjustedTime + 2)/nukeText.length * 255)
+    fill(255, 0, 0, (adjustedTime + 2)/cogText.length * 255)
     textSize(50);
     textAlign(CENTER);
     
@@ -2438,6 +2492,44 @@ function draw() {
 
     if (cogText.length < adjustedTime) {
     image(cogMural, width/2, 400)
+    }
+  } else if (stage == -4) {
+    let adjustedTime = intervalTimer / 2
+    fill(255, 0, 0, (adjustedTime + 2)/aegisText.length * 255)
+    textSize(50);
+    textAlign(CENTER);
+    
+    let yOffset = 0;
+    
+    for (let i = 0; i < aegisText.length; i++) {
+      textSize(35)
+      text(aegisText[i], width/2, 800 + yOffset)
+      yOffset+= 40;
+      if (i +1> adjustedTime) {
+        break;
+      }
+    }
+    if (aegisText.length < adjustedTime) {
+    image(aegisMural, width/2, 400)
+    }
+  } else if (stage == -5) {
+    let adjustedTime = intervalTimer / 2
+    fill(255, 0, 0, (adjustedTime + 2)/doubleAgentText.length * 255)
+    textSize(50);
+    textAlign(CENTER);
+    
+    let yOffset = 0;
+    
+    for (let i = 0; i < doubleAgentText.length; i++) {
+      textSize(35)
+      text(doubleAgentText[i], width/2, 800 + yOffset)
+      yOffset+= 40;
+      if (i +1> adjustedTime) {
+        break;
+      }
+    }
+    if (doubleAgentText.length < adjustedTime) {
+    image(doubleAgentMural, width/2, 400)
     }
   } else if (stage == 2) { // settings
     // body
