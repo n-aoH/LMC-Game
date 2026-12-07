@@ -832,7 +832,10 @@ function drawFiles() {
         text("click to bug fix!", width/2, height/2 - 100)
         fill(255,100,100)
         
-        text("Ferocia would apreciate your civic disobedience.\nBug fix the red sections to unleash the payload.", width/2, height/2 + 100)
+        if (totalPositiveFails >= 2 && hasFerocianNews) {
+          text("Ferocia would apreciate your civic disobedience.\nBug fix the red sections to unleash the payload.", width/2, height/2 + 100)
+        }
+        
         let closeButton = new InteractionButton("", function() {
           fileOpen = false;
         });
