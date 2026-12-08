@@ -805,12 +805,12 @@ function drawFiles() {
           fileOpen = false;
           if (hasFerocianNews && totalPositiveFails >= 2) {
             setWebcam("Fixing Bugs", sheo_happy_1);
-            addChat("Thanks for your hard work, Sparrow.", true);
-            addChat("I think it's time for a promotion.", true);
+            addChat("Fixing Bugs", new ChatText("Thanks for your hard work, Sparrow.", true));
+            addChat("Fixing Bugs", new ChatText("I think it's time for a promotion.", true));
             addInteractionButton("Fixing Bugs", new InteractionButton("Great.", doubleAgentSequence))
           } else {
-            addChat("Well, that's not the best.", true);
-            addChat("I guess we can still keep you on the team, though.", true);
+            addChat("Fixing Bugs", new ChatText("Well, that's not the best.", true));
+            addChat("Fixing Bugs", new ChatText("I guess we can still keep you on the team, though.", true));
             addInteractionButton("Fixing Bugs", new InteractionButton("I understand.", cogSequence))
           }
 
