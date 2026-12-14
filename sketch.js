@@ -23,12 +23,15 @@ function addFail() {
   if (true) {
     totalPositiveFails += 1
   }
-  if (totalPositiveFails == 2) {
+  if (hasFerocianNews) {
+    if (totalPositiveFails == 2) {
     sheo_intro_4()
   }
   if (totalPositiveFails == 1) {
     sheo_pep_talk()
   }
+  }
+  
 }
 
 async function setup() {
