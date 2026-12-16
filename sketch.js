@@ -35,6 +35,7 @@ function addFail() {
 }
 
 async function setup() {
+  border_controlling = false;
   bugBarSpeed = 5;
   bugBarPos = 0;
   bugBarFixPos =  0;
@@ -1354,6 +1355,10 @@ function failStateSequence() {
 }
 // borderControl
 function borderControl_intro() {
+  if (border_controlling) {
+    return;
+  }
+  border_controlling = true;
   addChat("Border Control", new ChatText("You.", true));
   setWebcam("Border Control", border_agent_neutral_1);
   addChat("Border Control", new ChatText("We've been having a real headache because the\nmilitary decided to send all our trains\non the destroyed rail line.", true));
